@@ -1,0 +1,144 @@
+{
+ "id": "leptoquark/t-mu-width",
+ "process": "S -> tbar mu+",
+ "method": "tree-level two-body width with a massless muon; estimate lambda^2 m/(16 pi)",
+ "inputs": {
+  "m_t_gev": 172.57
+ },
+ "scope": "from the t mu threshold to 3 TeV, with tbar mu+ the only channel the coupling opens",
+ "points": [
+  {
+   "m_gev": 175,
+   "width_per_lambda2_gev": 0.0026479703237335455,
+   "estimate_per_lambda2_gev": 3.4815143801352106,
+   "ratio": 0.0007605800334596657,
+   "width_over_mass_per_lambda2": 1.5131258992763118e-05
+  },
+  {
+   "m_gev": 180,
+   "width_per_lambda2_gev": 0.023408897938731785,
+   "estimate_per_lambda2_gev": 3.580986219567645,
+   "ratio": 0.006536997492706935,
+   "width_over_mass_per_lambda2": 0.00013004943299295437
+  },
+  {
+   "m_gev": 190,
+   "width_per_lambda2_gev": 0.1158371460896888,
+   "estimate_per_lambda2_gev": 3.7799298984325143,
+   "ratio": 0.030645315972056757,
+   "width_over_mass_per_lambda2": 0.0006096691899457306
+  },
+  {
+   "m_gev": 200,
+   "width_per_lambda2_gev": 0.259721281140544,
+   "estimate_per_lambda2_gev": 3.9788735772973833,
+   "ratio": 0.06527507750496499,
+   "width_over_mass_per_lambda2": 0.00129860640570272
+  },
+  {
+   "m_gev": 225,
+   "width_per_lambda2_gev": 0.7588737269403123,
+   "estimate_per_lambda2_gev": 4.4762327744595565,
+   "ratio": 0.1695340178174572,
+   "width_over_mass_per_lambda2": 0.0033727721197347213
+  },
+  {
+   "m_gev": 250,
+   "width_per_lambda2_gev": 1.3630944830287113,
+   "estimate_per_lambda2_gev": 4.97359197162173,
+   "ratio": 0.27406640729803367,
+   "width_over_mass_per_lambda2": 0.005452377932114845
+  },
+  {
+   "m_gev": 300,
+   "width_per_lambda2_gev": 2.6720343860139093,
+   "estimate_per_lambda2_gev": 5.968310365946075,
+   "ratio": 0.4477036585194993,
+   "width_over_mass_per_lambda2": 0.00890678128671303
+  },
+  {
+   "m_gev": 350,
+   "width_per_lambda2_gev": 3.9890461838048243,
+   "estimate_per_lambda2_gev": 6.963028760270421,
+   "ratio": 0.5728895170684176,
+   "width_over_mass_per_lambda2": 0.011397274810870927
+  },
+  {
+   "m_gev": 400,
+   "width_per_lambda2_gev": 5.271119376740896,
+   "estimate_per_lambda2_gev": 7.957747154594767,
+   "ratio": 0.6623883964065603,
+   "width_over_mass_per_lambda2": 0.01317779844185224
+  },
+  {
+   "m_gev": 500,
+   "width_per_lambda2_gev": 7.718484764501919,
+   "estimate_per_lambda2_gev": 9.94718394324346,
+   "ratio": 0.775946721056127,
+   "width_over_mass_per_lambda2": 0.015436969529003837
+  },
+  {
+   "m_gev": 600,
+   "width_per_lambda2_gev": 10.043430407177786,
+   "estimate_per_lambda2_gev": 11.93662073189215,
+   "ratio": 0.8413964582408021,
+   "width_over_mass_per_lambda2": 0.016739050678629644
+  },
+  {
+   "m_gev": 700,
+   "width_per_lambda2_gev": 12.284747560863064,
+   "estimate_per_lambda2_gev": 13.926057520540843,
+   "ratio": 0.8821410900208578,
+   "width_over_mass_per_lambda2": 0.01754963937266152
+  },
+  {
+   "m_gev": 850,
+   "width_per_lambda2_gev": 15.544913619397574,
+   "estimate_per_lambda2_gev": 16.91021270351388,
+   "ratio": 0.9192618621625852,
+   "width_over_mass_per_lambda2": 0.0182881336698795
+  },
+  {
+   "m_gev": 1000,
+   "width_per_lambda2_gev": 18.72708699281052,
+   "estimate_per_lambda2_gev": 19.89436788648692,
+   "ratio": 0.9413260627160079,
+   "width_over_mass_per_lambda2": 0.018727086992810518
+  },
+  {
+   "m_gev": 1250,
+   "width_per_lambda2_gev": 23.929053737954185,
+   "estimate_per_lambda2_gev": 24.867959858108648,
+   "ratio": 0.9622443447105566,
+   "width_over_mass_per_lambda2": 0.019143242990363348
+  },
+  {
+   "m_gev": 1500,
+   "width_per_lambda2_gev": 29.056829838352822,
+   "estimate_per_lambda2_gev": 29.841551829730378,
+   "ratio": 0.9737037136722978,
+   "width_over_mass_per_lambda2": 0.019371219892235215
+  },
+  {
+   "m_gev": 2000,
+   "width_per_lambda2_gev": 39.19847891309743,
+   "estimate_per_lambda2_gev": 39.78873577297384,
+   "ratio": 0.9851652270822504,
+   "width_over_mass_per_lambda2": 0.019599239456548716
+  },
+  {
+   "m_gev": 2500,
+   "width_per_lambda2_gev": 49.26307905266451,
+   "estimate_per_lambda2_gev": 49.735919716217296,
+   "ratio": 0.9904929743684099,
+   "width_over_mass_per_lambda2": 0.019705231621065803
+  },
+  {
+   "m_gev": 3000,
+   "width_per_lambda2_gev": 59.28878224509399,
+   "estimate_per_lambda2_gev": 59.683103659460755,
+   "ratio": 0.993393081287852,
+   "width_over_mass_per_lambda2": 0.019762927415031332
+  }
+ ]
+}

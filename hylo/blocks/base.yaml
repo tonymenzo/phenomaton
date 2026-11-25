@@ -1,0 +1,13 @@
+# The hylo settings every phenomaton preset shares (scripts/compose_presets.py adds the
+# organization's limits, the root's tools and its system prompt). Models and keys come from
+# the operator's provider config, never from here.
+runtime:
+  max_tool_iterations: 250
+  auto_approve: true
+root:
+  engine: orchestral
+  tools: [primitive, filesystem]
+toolbase:
+  enabled: true
+  authority: loadout
+  call_timeout_s: 3600

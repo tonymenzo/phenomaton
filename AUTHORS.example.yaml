@@ -1,0 +1,24 @@
+# The authors of the notes Phenomaton writes. Copy this file to
+# ~/.config/phenomaton/authors.yaml (or point PHENOMATON_AUTHORS at a copy
+# elsewhere) and fill it in; the note's build reads it, and an agent never
+# writes author names itself. Without the file a note has no authors.
+#
+# Each author has a name and a list of affiliations, one line each in the
+# note. When authors differ in their affiliations, each distinct affiliation
+# is numbered and the numbers follow the names. email and orcid are optional
+# and not printed.
+#
+# Text is printed as written: & % # _ $ are escaped for you, and LaTeX accents
+# such as M{\"u}ller are kept.
+
+authors:
+  - name: A. Physicist
+    affiliations:
+      - Department of Physics, A University, City, Country
+      - A Second Institute, City, Country
+    email: a.physicist@example.org
+    orcid: 0000-0000-0000-0000
+
+  # - name: B. Collaborator
+  #   affiliations:
+  #     - Department of Physics, A University, City, Country

@@ -1,0 +1,107 @@
+{
+ "schema": "phenomaton-note/1",
+ "title": "Decays of a top-philic scalar leptoquark",
+ "short_title": "Decays of a top-philic scalar leptoquark",
+ "assay": {
+  "id": "leptoquark-decays",
+  "kind": "decay table",
+  "plan": [
+   "Build"
+  ]
+ },
+ "date": "24 November 2026",
+ "authors": [],
+ "prepared_with": {
+  "harness": "Claude Code",
+  "models": [
+   "Claude Opus 5.5"
+  ]
+ },
+ "punchline": "A scalar leptoquark coupled only to the top quark and the muon \\emph{decays only to $\\bar{t}\\mu^+$}, with a width $\\Gamma \\approx 18.7\\,\\GeV\\,\\lambda^2$ at $m_S = 1\\,\\TeV$ that is the estimate $\\lambda^2 m_S/16\\pi$ to within six per cent from $1\\,\\TeV$ (passed).",
+ "overview": "We compute the width of the leptoquark from the top-muon threshold to $3\\,\\TeV$, where $\\bar{t}\\mu^+$ is the only channel the coupling opens. The two-body width is compared with its estimate $\\lambda^2 m_S/16\\pi$, which drops the top-quark mass. The two agree from $1\\,\\TeV$ and differ near the threshold, where the full width falls to $0.065$ of the estimate at $200\\,\\GeV$.",
+ "question": "What are the width and branching fractions of a scalar leptoquark that couples only the top quark to the muon, from the top threshold to $3\\,\\TeV$?",
+ "findings": [
+  {
+   "stage": "Build",
+   "text": "Width of $S \\to \\bar{t}\\mu^+$ against its estimate $\\lambda^2 m_S/16\\pi$, $m_S = 175\\,\\GeV$--$3\\,\\TeV$",
+   "result": "ratio $0.065$ at $200\\,\\GeV$, $0.94$ at $1\\,\\TeV$; $\\Gamma/m_S = 0.019\\,\\lambda^2$ at $1\\,\\TeV$",
+   "gate": "passed",
+   "record": "records/widths.json"
+  }
+ ],
+ "sections": [
+  {
+   "type": "Build",
+   "title": "Model",
+   "file": "sections/model.tex"
+  },
+  {
+   "type": "Build",
+   "title": "Decays",
+   "file": "sections/decays.tex"
+  }
+ ],
+ "summary": "sections/summary.tex",
+ "open_issues": [
+  "Couplings to other quark and lepton flavours open further channels, and QCD corrections change the width; these are not computed here."
+ ],
+ "provenance": {
+  "tools": [
+   {
+    "name": "figures",
+    "toolkit": "phenomaton",
+    "version": "0.5.7"
+   }
+  ],
+  "environment": [
+   "Python 3; the constants are the PDG values written in the record."
+  ],
+  "artifacts": [
+   {
+    "what": "Record",
+    "path": "records/widths.json"
+   },
+   {
+    "what": "Figure",
+    "path": "note/figures.py"
+   }
+  ],
+  "regenerate": [
+   "python records/make_records.py && python -m phenomaton.notebook build note/figures.py",
+   "python -m phenomaton.note build note"
+  ]
+ },
+ "records": [
+  {
+   "number": "$\\Gamma/\\Gamma_{\\text{NDA}} = 0.065$ at $200\\,\\GeV$, $0.94$ at $1\\,\\TeV$",
+   "record": "records/widths.json",
+   "kind": "computed"
+  },
+  {
+   "number": "$\\Gamma_{\\text{NDA}} \\approx 19.9\\,\\GeV$ at $\\lambda = 1$, $1\\,\\TeV$",
+   "record": "records/widths.json",
+   "kind": "estimate"
+  },
+  {
+   "number": "$\\Gamma \\approx 18.7\\,\\GeV$ and $\\Gamma/m_S = 0.019$ at $\\lambda = 1$, $1\\,\\TeV$",
+   "record": "records/widths.json",
+   "kind": "computed"
+  },
+  {
+   "number": "$m_t$",
+   "record": "PDG, top-quark mass",
+   "kind": "published"
+  }
+ ],
+ "references": [
+  {
+   "key": "dorsner",
+   "text": "I.~Dor\\v{s}ner, S.~Fajfer, A.~Greljo, J.~F.~Kamenik and N.~Ko\\v{s}nik, Physics of leptoquarks in precision experiments and at particle colliders, Phys.\\ Rept.\\ \\textbf{641} (2016) 1."
+  },
+  {
+   "key": "pdg",
+   "text": "Particle Data Group, Review of Particle Physics."
+  }
+ ],
+ "to_check": []
+}

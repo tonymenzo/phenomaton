@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phenomaton"
+version = "0.10.5"
+description = "Helpers and agent context for autonomous BSM phenomenology on top of heptapod/toolbase"
+requires-python = ">=3.9"
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+analysis = ["numpy", "scipy", "matplotlib"]
+test = ["pytest", "jsonschema"]
+
+[tool.setuptools]
+packages = ["phenomaton"]
+
+[tool.setuptools.package-data]
+phenomaton = ["note_assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

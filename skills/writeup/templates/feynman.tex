@@ -1,0 +1,21 @@
+% TikZ-Feynman snippets with manual vertex placement (compiles with pdflatex; no lualatex layout).
+% Include the package with \usepackage[compat=1.1.0]{tikz-feynman}.
+\tikzfeynmanset{every vertex={dot}}
+
+% 1 -> 3 decay: a vector V to a fermion pair, with a scalar S radiated from one fermion line
+\begin{tikzpicture}[scale=0.85, baseline=(a)]
+\begin{feynman}[inline=(a)]
+ \vertex (v) at (0,0) {\(V\)};
+ \vertex (a) at (1.2,0);
+ \vertex (b) at (2.3,0.75);
+ \vertex (f) at (3.6,1.4) {\(f\)};
+ \vertex (s) at (3.6,0.35) {\(S\)};
+ \vertex (g) at (3.6,-1.1) {\(\bar f'\)};
+ \diagram*{ (v) --[boson] (a) --[fermion] (b) --[fermion] (f),
+            (b) --[scalar] (s), (a) --[anti fermion] (g) };
+\end{feynman}
+\node at (1.7,-1.6) {label: coupling dependence};
+\end{tikzpicture}
+
+% cascade: write each step as its own vertex, e.g. X -> Y* Z, Y* -> f f', Z -> b b (gluon lines: --[gluon])
+% propagator labels: edge label=\(Y^*\) (left) or edge label'=... (right)
