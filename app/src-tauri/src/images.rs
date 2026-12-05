@@ -220,7 +220,7 @@ mod tests {
             "ghcr.io/owner/phenomaton\tlatest\t1 GB",
             "ghcr.io/owner/phenomaton\t<none>\t1 GB",        // a digest with no tag
             "<none>\t<none>\t1 GB",
-            "ghcr.io/owner/phenomaton\t0.10.0\t1 GB",    // another repository
+            "ghcr.io/owner/phenomaton-nightly\t0.10.0\t1 GB",    // another repository
             "ghcr.io/other/phenomaton\t0.10.0\t1 GB",
             "localhost/my-phenomaton\t0.10.0\t1 GB",
             "docker.io/library/phenomaton\t0.1.0\t1 GB",
