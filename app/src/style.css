@@ -1,0 +1,204 @@
+/* The app's start page: phenomaton's black and white, following the system theme. */
+:root {
+  --bg: #0a0a0a; --bg-2: #111111; --fg: #e8e8e8; --dim: #8c8c8c; --faint: #333333; --accent: #ffffff;
+  --header: #000000; --warn: #ffb000; --bad: #ff5a4f; --ok: #3fb950;
+  --ui: "Red Hat Mono", "JetBrains Mono", Menlo, monospace;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #ffffff; --bg-2: #f5f5f5; --fg: #111111; --dim: #666666; --faint: #cfcfcf; --accent: #000000;
+          --header: #ffffff; --warn: #b37400; --bad: #c8281e; --ok: #1a7f37; color-scheme: light; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 13px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+header { font-family: var(--ui); font-size: 14px; }
+/* The same bar as the hub's: the mark, then the name in bold, on one centre line. */
+header { display: flex; align-items: center; gap: 8px; height: 41px; padding: 0 14px; background: var(--header);
+         border-bottom: 1px solid var(--faint); user-select: none; -webkit-user-select: none; }
+.dot { width: 27px; height: 24px; flex: none; background: var(--fg);
+       -webkit-mask: url(mark.svg) center / contain no-repeat; mask: url(mark.svg) center / contain no-repeat; }
+.brand { font-weight: 700; letter-spacing: 0; line-height: 1; position: relative; top: -1.5px; }
+main { max-width: 860px; margin: 0 auto; padding: 28px 16px; }
+.pane { border: 1px solid var(--accent); border-radius: 9px; padding: 6px 18px 18px; }
+h1 { font-size: 13px; margin: -16px 0 14px; width: fit-content; padding: 0 8px; background: var(--bg); text-transform: lowercase; }
+.row { display: grid; grid-template-columns: 130px max-content 1fr; gap: 6px 14px; align-items: center; min-height: 34px; }
+.label { color: var(--fg); }
+.desc { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: inline-flex; border: 1px solid var(--faint); border-radius: 7px; overflow: hidden; }
+.seg button { border: none; border-right: 1px solid var(--faint); border-radius: 0; height: 28px; padding: 0 14px; }
+.seg button:last-child { border-right: none; }
+.seg button.active { background: var(--accent); color: var(--bg); }
+/* A segment's edges are the control's: hovering changes the words, never a border, and the chosen one stays as it is. */
+.seg button:hover:not(:disabled) { border-color: var(--faint); }
+.seg button:not(.active):hover:not(:disabled) { color: var(--accent); background: var(--bg-2); }
+.seg button:focus-visible { outline: 1px solid var(--accent); outline-offset: -3px; }
+/* Buttons and fields are one height, so everything in a row sits on one line. */
+button { font: inherit; font-size: 12px; color: var(--fg); background: transparent; border: 1px solid var(--faint);
+         border-radius: 7px; height: 30px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { color: var(--dim); cursor: default; }
+/* The first button says Start, Set up, Get Podman or Cancel: one width for all four, so the button beside it stays put. */
+button.primary { border-color: var(--accent); font-weight: 700; padding: 0 18px; min-width: 116px; }
+button.primary:disabled { border-color: var(--faint); }
+.path { display: flex; gap: 8px; width: 440px; }
+input[type="text"] { flex: 1; font: inherit; font-size: 12px; color: var(--fg); background: var(--bg-2);
+                     border: 1px solid var(--faint); border-radius: 6px; height: 30px; padding: 0 8px; min-width: 0; }
+.checks { list-style: none; margin: 18px 0 4px; padding: 0; border-top: 1px solid var(--faint); }
+.checks li { display: grid; grid-template-columns: 22px 130px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 45px;
+             padding: 7px 0; border-bottom: 1px solid var(--bg-2); }
+/* A container step: one line that never wraps, and a place at the right for its one action, kept whether or not
+   there is one, so a row is the same height and in the same place in every state. */
+.checks li.step { grid-template-columns: 22px 130px minmax(0, 1fr) 104px; height: 45px; }
+.checks li.step .what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.checks .act { height: 30px; }
+/* A toolkit's version: a control of the page's one height, as wide whatever it holds, so nothing moves when a
+   project's remembered version is read into it. */
+.checks .pick { display: flex; align-items: center; height: 30px; overflow: visible; }
+select { font: inherit; font-size: 12px; color: var(--fg); background-color: var(--bg-2); border: 1px solid var(--faint);
+         border-radius: 6px; height: 30px; width: 220px; padding: 0 26px 0 8px; margin: 0; cursor: pointer;
+         -webkit-appearance: none; appearance: none;
+         background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%), linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+         background-position: right 13px center, right 8px center; background-size: 5px 5px; background-repeat: no-repeat; }
+select:hover:not(:disabled), select:focus-visible { border-color: var(--accent); outline: none; }
+select:disabled { color: var(--dim); cursor: default; }
+.checks .act button { width: 100%; padding: 0; }
+/* Where the container has three steps the list keeps their room, so the buttons below do not move with the mode. */
+.checks.three { min-height: 136px; }
+/* How far a step has come. The line is always there; it shows only while a step runs. */
+.bar { height: 2px; margin: 12px 0 0; background: var(--faint); overflow: hidden; visibility: hidden; }
+.bar.on { visibility: visible; }
+.bar span { display: block; height: 100%; width: 0; background: var(--accent); }
+.bar.wait span { width: 30%; animation: slide 1.4s linear infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+@media (prefers-reduced-motion: reduce) { .bar.wait span { width: 100%; opacity: .45; animation: none; } }
+/* As on the hub's setup page: 16 px marks, a passed check in green. */
+.checks .mark { font-size: 16px; line-height: 1; font-weight: 700; align-self: center; }
+.checks .mark.ok::before { content: "✓"; color: var(--ok); }
+.checks .mark.no::before { content: "✗"; color: var(--bad); }
+.checks .mark.maybe::before { content: "–"; color: var(--dim); }
+.checks .what { color: var(--dim); overflow-wrap: anywhere; }
+/* "This machine": the Python row has two buttons where a container step keeps one place. */
+.checks.native li.step { grid-template-columns: 22px 130px minmax(0, 1fr) 184px; }
+.checks .act { display: flex; gap: 8px; justify-content: flex-end; }
+.checks.native .act button { width: 88px; flex: none; padding: 0; }
+.checks .what a { color: var(--dim); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.checks .what a:hover { color: var(--fg); }
+/* The one command that fixes what is missing, as a code block of the page's control height: a
+   prompt mark, the command on one line centred in the block, the whole of it reached by scrolling
+   sideways (and in its tooltip), and Copy beside it. `font` is set before `line-height`: the
+   shorthand resets it, which left the text at the top of the box. */
+.checks .cmd { display: block; box-sizing: border-box; height: 30px; padding: 0 10px; border: 1px solid var(--faint); border-radius: 6px;
+               background: var(--bg-2); color: var(--fg); font: 12px var(--mono); line-height: 28px; white-space: pre;
+               overflow-x: auto; overflow-y: hidden; scrollbar-width: none; user-select: all; -webkit-user-select: all; }
+.checks .cmd::-webkit-scrollbar { display: none; }
+/* Its row has one button where the rows above have two: the block runs up to it. */
+.checks.native li.step.fix { grid-template-columns: 22px 130px minmax(0, 1fr) 88px; }
+.checks .cmd::before { content: "$ "; color: var(--dim); user-select: none; -webkit-user-select: none; }
+.checks .cmd:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+/* Updates: the choice and Check now, then what was last learned, as "Run on" has its words after its control. */
+.ctl { display: flex; gap: 8px; align-items: center; }
+#updates, #check-now { flex: none; }
+#updates button { height: 28px; }
+#updates-desc { overflow: hidden; text-overflow: ellipsis; }
+/* Choose: a menu over the page (it pushes nothing), anchored to the button, in the page's type, its height
+   bounded by the window and scrolling inside. */
+.py-menu { position: fixed; z-index: 20; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+           padding: 4px; background: var(--bg); border: 1px solid var(--faint); border-radius: 8px;
+           box-shadow: 0 8px 28px rgba(0, 0, 0, .35); display: flex; flex-direction: column; font: 12px var(--mono); }
+@media (prefers-color-scheme: light) { .py-menu { box-shadow: 0 8px 28px rgba(0, 0, 0, .14); } }
+/* Entries keep their own height: the menu scrolls rather than squeezing them. */
+.py-menu > * { flex: none; }
+.pm-head { padding: 8px 10px 4px; color: var(--dim); font-size: 11px; }
+.pm-item { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 6px; row-gap: 1px; align-items: center;
+           width: 100%; height: auto; min-height: 30px; padding: 5px 10px 5px 6px; border: none; border-radius: 6px;
+           text-align: left; white-space: normal; font: inherit; color: var(--fg); background: none; cursor: pointer; }
+.pm-item:hover, .pm-item:focus-visible { background: var(--bg-2); outline: none; }
+.pm-item:focus-visible { box-shadow: inset 0 0 0 1px var(--faint); }
+.pm-mark { grid-row: 1; grid-column: 1; color: var(--ok); font-weight: 700; text-align: center; }
+.pm-top, .pm-bottom { grid-column: 2; display: flex; gap: 10px; min-width: 0; align-items: baseline; }
+.pm-name { font-weight: 700; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-kind { color: var(--dim); flex: none; }
+.pm-ver { margin-left: auto; color: var(--dim); flex: none; font-variant-numeric: tabular-nums; }
+.pm-bottom { color: var(--dim); }
+.pm-has { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-item:not(.in-use) .pm-has { color: var(--dim); }
+.pm-path { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-action { display: block; min-height: 30px; padding: 0 10px 0 28px; }
+.pm-action[aria-disabled="true"] { color: var(--dim); cursor: default; }
+.pm-sep { height: 1px; margin: 4px 2px; background: var(--faint); flex: none; }
+.pm-wait, .pm-empty, .pm-note { padding: 8px 10px; color: var(--dim); }
+.pm-wait { display: flex; align-items: center; gap: 9px; }
+.pm-wait::before { content: ""; flex: none; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%;
+  border: 1.5px solid var(--faint); border-top-color: var(--fg); animation: turn .8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .pm-wait::before { animation: none; border-color: var(--fg); } }
+.pm-note { font-size: 11px; padding-top: 4px; }
+.foot { display: flex; align-items: center; gap: 12px; margin-top: 14px; height: 30px; }
+.foot button { flex: none; }
+.foot .desc { flex: 1; min-width: 0; }
+/* Busy: a ring turning before the words. The space it takes is the words' own line, so nothing moves. */
+.foot .desc.spin { display: flex; align-items: center; gap: 9px; font-variant-numeric: tabular-nums; }
+.foot .desc.spin::before { content: ""; flex: none; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%;
+  border: 1.5px solid var(--faint); border-top-color: var(--fg); animation: turn .8s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .foot .desc.spin::before { animation: none; border-color: var(--fg); } }
+.error { margin: 14px 0 0; border: 1px solid var(--bad); border-radius: 7px; }
+.error pre { margin: 0; padding: 10px 12px 4px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit;
+             font-size: 12px; max-height: 260px; overflow: auto; }
+/* The error's own report link, at its foot: it carries the error. Its line is there from the moment the error is,
+   and the link shows in it once its address is ready, so nothing moves. */
+.error-foot { display: flex; justify-content: flex-end; align-items: center; height: 26px; padding: 0 12px 4px; }
+
+/* The top bar's right: a newer release when there is one, the report link, the version. Each keeps its place: the
+   space between the name and them takes what the notice needs, and the link and the version are there from the start. */
+header .spacer { flex: 1; min-width: 0; }
+.update { display: inline-flex; align-items: center; gap: 14px; font: 12px var(--mono); color: var(--dim); white-space: nowrap; }
+.update:empty { display: none; }
+.update .what { color: var(--fg); }
+/* A quiet text link in the page's own type and colours. */
+.report, .update a.notes { font: 12px var(--mono); color: var(--dim); text-decoration: underline; text-decoration-color: var(--faint);
+                           text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.report:hover, .update a.notes:hover { color: var(--fg); text-decoration-color: currentColor; }
+/* In the top bar it is a thing to press: the text's own colour, as in the hub's bar. */
+header .report { color: var(--fg); }
+.report:not([href]) { visibility: hidden; }
+/* Download: a flat button of the page's one height. */
+.update a.download { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid var(--faint);
+                     border-radius: 7px; color: var(--fg); text-decoration: none; font: 12px var(--mono); }
+.update a.download:hover { border-color: var(--accent); }
+.report:focus-visible, .update a:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+header .report { margin-left: 18px; }
+.version { margin-left: 6px; min-width: 8ch; text-align: right; font: 12px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+
+/* fonts */
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/jetbrains-mono-greek-400-normal.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/jetbrains-mono-greek-500-normal.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/jetbrains-mono-greek-700-normal.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }

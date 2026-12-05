@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Phenomaton",
+  "identifier": "org.phenomaton.desktop",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "appimage", "deb", "rpm"],
+    "category": "Education",
+    "shortDescription": "A particle phenomenologist with a high-energy physics toolchain",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": { "recommends": ["podman"] },
+      "rpm": { "recommends": ["podman"] }
+    },
+    "resources": {
+      "../../container/phenomaton": "launcher/phenomaton",
+      "../../container/session.py": "launcher/session.py",
+      "../../container/wolfram_bridge.py": "launcher/wolfram_bridge.py",
+      "../../container/wolframscript-bridge": "launcher/wolframscript-bridge",
+      "../../container/engines/claude.yaml": "launcher/engines/claude.yaml",
+      "../../container/engines/codex.yaml": "launcher/engines/codex.yaml"
+    }
+  }
+}

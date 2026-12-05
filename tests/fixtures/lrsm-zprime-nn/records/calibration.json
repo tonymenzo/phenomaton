@@ -1,0 +1,225 @@
+{
+ "signature": "exo-20-006-mumu",
+ "signal": "EffLRSM_NLO UFO (arXiv:1610.08985), pp -> Z_R -> N2 N2, N2 -> mu q q (incl. t b), MadGraph 3.8.1 LO, Pythia 8.317 (Monash), Delphes with response/delphes_card_CMS_AK4.tcl, 5000 events per point",
+ "statistics": "phenomaton.limits, asymptotic CLs, no systematic uncertainties",
+ "trigger_efficiency": 0.9,
+ "luminosity_fb": 138,
+ "points": [
+  {
+   "mZp_gev": 600,
+   "mN_gev": 150,
+   "published_expected_pb": 0.028156,
+   "this_entry_expected_pb": 0.04348066285293148,
+   "ratio": 1.544,
+   "acc_eff": {
+    "SR1": 0.0151,
+    "SR2": 0.004,
+    "SR3": 0.002
+   }
+  },
+  {
+   "mZp_gev": 1000,
+   "mN_gev": 250,
+   "published_expected_pb": 0.0072109,
+   "this_entry_expected_pb": 0.0072015754343584875,
+   "ratio": 0.999,
+   "acc_eff": {
+    "SR1": 0.0418,
+    "SR2": 0.0607,
+    "SR3": 0.0337
+   }
+  },
+  {
+   "mZp_gev": 1400,
+   "mN_gev": 350,
+   "published_expected_pb": 0.0034883,
+   "this_entry_expected_pb": 0.003064529440051251,
+   "ratio": 0.879,
+   "acc_eff": {
+    "SR1": 0.0522,
+    "SR2": 0.101,
+    "SR3": 0.0855
+   }
+  },
+  {
+   "mZp_gev": 2000,
+   "mN_gev": 500,
+   "published_expected_pb": 0.0016328,
+   "this_entry_expected_pb": 0.0014775417226427431,
+   "ratio": 0.905,
+   "acc_eff": {
+    "SR1": 0.0585,
+    "SR2": 0.1154,
+    "SR3": 0.1393
+   }
+  },
+  {
+   "mZp_gev": 2600,
+   "mN_gev": 650,
+   "published_expected_pb": 0.00085453,
+   "this_entry_expected_pb": 0.0007218877802229292,
+   "ratio": 0.845,
+   "acc_eff": {
+    "SR1": 0.0589,
+    "SR2": 0.1382,
+    "SR3": 0.1651
+   }
+  },
+  {
+   "mZp_gev": 3000,
+   "mN_gev": 750,
+   "published_expected_pb": 0.0006216,
+   "this_entry_expected_pb": 0.0005721942206065095,
+   "ratio": 0.921,
+   "acc_eff": {
+    "SR1": 0.0486,
+    "SR2": 0.1292,
+    "SR3": 0.1841
+   }
+  },
+  {
+   "mZp_gev": 3600,
+   "mN_gev": 900,
+   "published_expected_pb": 0.0003926,
+   "this_entry_expected_pb": 0.0003976198951971297,
+   "ratio": 1.013,
+   "acc_eff": {
+    "SR1": 0.0421,
+    "SR2": 0.1325,
+    "SR3": 0.1885
+   }
+  },
+  {
+   "mZp_gev": 4000,
+   "mN_gev": 1000,
+   "published_expected_pb": 0.0003262,
+   "this_entry_expected_pb": 0.0003443154325182543,
+   "ratio": 1.056,
+   "acc_eff": {
+    "SR1": 0.0414,
+    "SR2": 0.1307,
+    "SR3": 0.1953
+   }
+  },
+  {
+   "mZp_gev": 4400,
+   "mN_gev": 1100,
+   "published_expected_pb": 0.0003096,
+   "this_entry_expected_pb": 0.00033161596960868675,
+   "ratio": 1.071,
+   "acc_eff": {
+    "SR1": 0.0373,
+    "SR2": 0.1181,
+    "SR3": 0.2012
+   }
+  },
+  {
+   "mZp_gev": 600,
+   "mN_gev": 100,
+   "published_expected_pb": 0.02875,
+   "this_entry_expected_pb": 0.05587082115718363,
+   "ratio": 1.943,
+   "acc_eff": {
+    "SR1": 0.0014,
+    "SR2": 0.0112,
+    "SR3": 0.0041
+   }
+  },
+  {
+   "mZp_gev": 1000,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0058906,
+   "this_entry_expected_pb": 0.003956731769310918,
+   "ratio": 0.672,
+   "acc_eff": {
+    "SR1": 0.0,
+    "SR2": 0.0079,
+    "SR3": 0.113
+   }
+  },
+  {
+   "mZp_gev": 1400,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0023281,
+   "this_entry_expected_pb": 0.001366775057491876,
+   "ratio": 0.587,
+   "acc_eff": {
+    "SR1": 0.0,
+    "SR2": 0.0049,
+    "SR3": 0.1705
+   }
+  },
+  {
+   "mZp_gev": 2000,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0007148,
+   "this_entry_expected_pb": 0.0008308531030554809,
+   "ratio": 1.162,
+   "acc_eff": {
+    "SR1": 0.0,
+    "SR2": 0.0045,
+    "SR3": 0.2194
+   }
+  },
+  {
+   "mZp_gev": 2600,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0003633,
+   "this_entry_expected_pb": 0.0004861276191668143,
+   "ratio": 1.338,
+   "acc_eff": {
+    "SR1": 0.0,
+    "SR2": 0.0031,
+    "SR3": 0.225
+   }
+  },
+  {
+   "mZp_gev": 3000,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0002891,
+   "this_entry_expected_pb": 0.00030337601280514844,
+   "ratio": 1.049,
+   "acc_eff": {
+    "SR1": 0.0,
+    "SR2": 0.0032,
+    "SR3": 0.2313
+   }
+  },
+  {
+   "mZp_gev": 3600,
+   "mN_gev": 100,
+   "published_expected_pb": 0.000249,
+   "this_entry_expected_pb": 0.00032511494530608606,
+   "ratio": 1.306,
+   "acc_eff": {
+    "SR1": 0.0002,
+    "SR2": 0.0029,
+    "SR3": 0.2198
+   }
+  },
+  {
+   "mZp_gev": 4000,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0002793,
+   "this_entry_expected_pb": 0.00032334290688964976,
+   "ratio": 1.158,
+   "acc_eff": {
+    "SR1": 0.0,
+    "SR2": 0.002,
+    "SR3": 0.2209
+   }
+  },
+  {
+   "mZp_gev": 4400,
+   "mN_gev": 100,
+   "published_expected_pb": 0.0004238,
+   "this_entry_expected_pb": 0.0003717505922873293,
+   "ratio": 0.877,
+   "acc_eff": {
+    "SR1": 0.0004,
+    "SR2": 0.0032,
+    "SR3": 0.1987
+   }
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""The container's `wolframscript` when the Mathematica bridge is on.
+
+It runs nothing itself. It hands its arguments, its working directory and a
+short list of environment variables to the helper on the host
+(`wolfram_bridge.py`), relays the output as it arrives, and exits with the
+status Mathematica exited with. `bridge.json` beside this file holds the
+helper's port and the run's token.
+
+When this process dies, however it dies, its connection closes, and the
+helper kills the Mathematica job on the other end.
+"""
+import json
+import os
+import socket
+import struct
+import sys
+
+FORWARD_ENV = ("FEYNRULES_PATH",)
+
+
+def fail(why: str, status: int = 127) -> "None":
+    sys.stderr.write(f"wolframscript (bridge): {why}\n")
+    sys.exit(status)
+
+
+def read_exact(sock: socket.socket, n: int) -> bytes:
+    data = b""
+    while len(data) < n:
+        chunk = sock.recv(n - len(data))
+        if not chunk:
+            raise EOFError
+        data += chunk
+    return data
+
+
+def main() -> None:
+    here = os.path.dirname(os.path.realpath(__file__))
+    try:
+        with open(os.path.join(here, "bridge.json")) as f:
+            bridge = json.load(f)
+    except (OSError, ValueError) as exc:
+        fail(f"the Mathematica bridge is not running ({exc})")
+    sock, last = None, None
+    for host in [os.environ.get("PHENOMATON_WOLFRAM_HOST")] + list(bridge.get("hosts") or []):
+        if not host:
+            continue
+        try:
+            sock = socket.create_connection((host, int(bridge["port"])), timeout=10)
+            break
+        except OSError as exc:
+            last = exc
+    if sock is None:
+        fail(f"cannot reach the Mathematica bridge on the host ({last})")
+    sock.settimeout(None)
+    request = {"token": bridge["token"], "argv": sys.argv[1:], "cwd": os.getcwd(),
+               "env": {k: os.environ[k] for k in FORWARD_ENV if k in os.environ}}
+    sock.sendall(json.dumps(request).encode() + b"\n")
+    out, err = sys.stdout.buffer, sys.stderr.buffer
+    try:
+        while True:
+            kind, size = struct.unpack(">cI", read_exact(sock, 5))
+            payload = read_exact(sock, size)
+            if kind == b"o":
+                out.write(payload)
+                out.flush()
+            elif kind == b"e":
+                err.write(payload)
+                err.flush()
+            elif kind == b"x":
+                sys.exit(struct.unpack(">i", payload)[0])
+            elif kind == b"r":
+                fail(payload[4:].decode(errors="replace"), struct.unpack(">i", payload[:4])[0])
+    except EOFError:
+        fail("the Mathematica bridge closed the connection", 125)
+    except BrokenPipeError:                               # our reader went away
+        sys.exit(141)
+
+
+if __name__ == "__main__":
+    main()

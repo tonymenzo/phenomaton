@@ -1,0 +1,372 @@
+{
+ "kind": "rate_limit_table",
+ "id": "cms-13tev-run2@0.1.1/exo-20-006-mumu/vector-pair-lqq/3000fb",
+ "efficiency_map": "cms-13tev-run2@0.1.1/exo-20-006-mumu/vector-pair-lqq",
+ "experiment": "cms-13tev-run2@0.1.1",
+ "signature": "exo-20-006-mumu",
+ "rate": {
+  "product": [
+   {
+    "cross_section": "p p > V"
+   },
+   {
+    "branching": "V > X X"
+   },
+   {
+    "branching": "X > mu q q",
+    "power": 2
+   }
+  ]
+ },
+ "unit": "pb",
+ "exposure": {
+  "luminosity_fb": 3000.0,
+  "status": "projected"
+ },
+ "background": {
+  "source": "experiment entry",
+  "scale": "luminosity ratio",
+  "rel_unc": 0.0
+ },
+ "statistics": {
+  "cl": 0.95,
+  "signal_rel_unc": 0.0
+ },
+ "calibration": {
+  "status": "passed",
+  "reference": "cms-13tev-run2@0.1.0, calibration of exo-20-006-mumu",
+  "validity": {
+   "m_V": [
+    1000,
+    4400
+   ]
+  }
+ },
+ "points": [
+  {
+   "k": {
+    "m_V": 1000,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 0.0007910894480638956,
+   "bands": {
+    "-2sigma": 0.00042451747208984884,
+    "-1sigma": 0.000569915506630279,
+    "+1sigma": 0.001100758563935846,
+    "+2sigma": 0.0014756447922920466
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.001209437972439752,
+   "discovery_5sigma": 0.0020208432319261593
+  },
+  {
+   "k": {
+    "m_V": 1000,
+    "m_X": 250
+   },
+   "within_validity": true,
+   "expected": 0.0014459570659217762,
+   "bands": {
+    "-2sigma": 0.0007759350600808329,
+    "-1sigma": 0.0010416942810414383,
+    "+1sigma": 0.0020119717528641057,
+    "+2sigma": 0.0026971905889488527
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.00221197608752487,
+   "discovery_5sigma": 0.0036911683203510047
+  },
+  {
+   "k": {
+    "m_V": 1400,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 0.00026496379358895063,
+   "bands": {
+    "-2sigma": 0.0001421858932956375,
+    "-1sigma": 0.0001908848298147579,
+    "+1sigma": 0.00036868291650176327,
+    "+2sigma": 0.0004942455535368229
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.0004044423641949308,
+   "discovery_5sigma": 0.0006779817021026496
+  },
+  {
+   "k": {
+    "m_V": 1400,
+    "m_X": 350
+   },
+   "within_validity": true,
+   "expected": 0.0006122628075568376,
+   "bands": {
+    "-2sigma": 0.0003285548302667066,
+    "-1sigma": 0.0004410854790627897,
+    "+1sigma": 0.0008519308789769214,
+    "+2sigma": 0.001142073662784011
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.0009363451423411281,
+   "discovery_5sigma": 0.0015634672983462052
+  },
+  {
+   "k": {
+    "m_V": 2000,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 0.00015959003536725747,
+   "bands": {
+    "-2sigma": 8.56398205724417e-05,
+    "-1sigma": 0.00011497162057664199,
+    "+1sigma": 0.00022206098006984394,
+    "+2sigma": 0.00029768846643325416
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.00024351682290925855,
+   "discovery_5sigma": 0.0004084933294136509
+  },
+  {
+   "k": {
+    "m_V": 2000,
+    "m_X": 500
+   },
+   "within_validity": true,
+   "expected": 0.00029197003584738356,
+   "bands": {
+    "-2sigma": 0.00015667808722169023,
+    "-1sigma": 0.00021034062748285135,
+    "+1sigma": 0.00040626065504757584,
+    "+2sigma": 0.000544621172685285
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.00044620203190552996,
+   "discovery_5sigma": 0.0007461357177610564
+  },
+  {
+   "k": {
+    "m_V": 2600,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 8.974015388974592e-05,
+   "bands": {
+    "-2sigma": 4.81567076514222e-05,
+    "-1sigma": 6.46504708126542e-05,
+    "+1sigma": 0.00012486861399909255,
+    "+2sigma": 0.00016739521817540518
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.00013657447678821225,
+   "discovery_5sigma": 0.0002302586298779164
+  },
+  {
+   "k": {
+    "m_V": 2600,
+    "m_X": 650
+   },
+   "within_validity": true,
+   "expected": 0.0001390566806528635,
+   "bands": {
+    "-2sigma": 7.462113253113578e-05,
+    "-1sigma": 0.00010017901110747798,
+    "+1sigma": 0.00019348991757600644,
+    "+2sigma": 0.0002593869342348282
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.00021212871349988871,
+   "discovery_5sigma": 0.0003560008420533106
+  },
+  {
+   "k": {
+    "m_V": 3000,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 5.264156067501897e-05,
+   "bands": {
+    "-2sigma": 2.8248717412007433e-05,
+    "-1sigma": 3.7923956383383854e-05,
+    "+1sigma": 7.32479100527801e-05,
+    "+2sigma": 9.819400961931624e-05
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 7.977012246004685e-05,
+   "discovery_5sigma": 0.00013552309266079822
+  },
+  {
+   "k": {
+    "m_V": 3000,
+    "m_X": 750
+   },
+   "within_validity": true,
+   "expected": 0.0001095783135100461,
+   "bands": {
+    "-2sigma": 5.880233741077088e-05,
+    "-1sigma": 7.89422488349578e-05,
+    "+1sigma": 0.00015247234976149997,
+    "+2sigma": 0.00020439998040042682
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.0001670857091234305,
+   "discovery_5sigma": 0.0002806594425256262
+  },
+  {
+   "k": {
+    "m_V": 3600,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 5.613960004502648e-05,
+   "bands": {
+    "-2sigma": 3.0125848794439862e-05,
+    "-1sigma": 4.044400880328555e-05,
+    "+1sigma": 7.811524433391872e-05,
+    "+2sigma": 0.00010471901584649955
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 8.506935019112661e-05,
+   "discovery_5sigma": 0.00014453079393696457
+  },
+  {
+   "k": {
+    "m_V": 3600,
+    "m_X": 900
+   },
+   "within_validity": true,
+   "expected": 7.33585194516322e-05,
+   "bands": {
+    "-2sigma": 3.936593176911281e-05,
+    "-1sigma": 5.284883761726187e-05,
+    "+1sigma": 0.00010207444774615505,
+    "+2sigma": 0.0001368380244112087
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.00011155337853565742,
+   "discovery_5sigma": 0.0001883188178199419
+  },
+  {
+   "k": {
+    "m_V": 4000,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 5.675736189017185e-05,
+   "bands": {
+    "-2sigma": 3.0457354541301824e-05,
+    "-1sigma": 4.088905589344088e-05,
+    "+1sigma": 7.897482683368216e-05,
+    "+2sigma": 0.00010587134704870789
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 8.600606103222818e-05,
+   "discovery_5sigma": 0.00014612034147011763
+  },
+  {
+   "k": {
+    "m_V": 4000,
+    "m_X": 1000
+   },
+   "within_validity": true,
+   "expected": 6.299959290515581e-05,
+   "bands": {
+    "-2sigma": 3.3807084634817645e-05,
+    "-1sigma": 4.5386074859286205e-05,
+    "+1sigma": 8.766055670284234e-05,
+    "+2sigma": 0.00011751518291663276
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 9.57230385815434e-05,
+   "discovery_5sigma": 0.00016183400223690163
+  },
+  {
+   "k": {
+    "m_V": 4400,
+    "m_X": 100
+   },
+   "within_validity": true,
+   "expected": 6.551865158167423e-05,
+   "bands": {
+    "-2sigma": 3.5158871619712744e-05,
+    "-1sigma": 4.7200851435053737e-05,
+    "+1sigma": 9.116569182228769e-05,
+    "+2sigma": 0.0001222140647193738
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 9.92832988888901e-05,
+   "discovery_5sigma": 0.00016867460247201434
+  },
+  {
+   "k": {
+    "m_V": 4400,
+    "m_X": 1100
+   },
+   "within_validity": true,
+   "expected": 5.985025109860268e-05,
+   "bands": {
+    "-2sigma": 3.211707268254362e-05,
+    "-1sigma": 4.311723062715146e-05,
+    "+1sigma": 8.327841638606914e-05,
+    "+2sigma": 0.00011164061355201388
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 9.088395732054565e-05,
+   "discovery_5sigma": 0.00015381730813549045
+  },
+  {
+   "k": {
+    "m_V": 600,
+    "m_X": 100
+   },
+   "within_validity": false,
+   "expected": 0.011237472663612512,
+   "bands": {
+    "-2sigma": 0.006030295941262832,
+    "-1sigma": 0.008095683670159833,
+    "+1sigma": 0.01563634087363954,
+    "+2sigma": 0.02096162204560802
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.017190077752726757,
+   "discovery_5sigma": 0.028687662062847924
+  },
+  {
+   "k": {
+    "m_V": 600,
+    "m_X": 150
+   },
+   "within_validity": false,
+   "expected": 0.008666959791013657,
+   "bands": {
+    "-2sigma": 0.004650897405078661,
+    "-1sigma": 0.006243838534730211,
+    "+1sigma": 0.012059609993022379,
+    "+2sigma": 0.016166761055800206
+   },
+   "observed": null,
+   "method": "CLs, asymptotic (arXiv:1007.1727), q~_mu",
+   "discovery_3sigma": 0.01325599630998065,
+   "discovery_5sigma": 0.02212914059587808
+  }
+ ],
+ "built_by": "recordkit.sensitivity.rate_limit_table"
+}

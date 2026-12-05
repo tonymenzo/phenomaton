@@ -1,0 +1,26 @@
+Signal events were generated with MadGraph5\_aMC@NLO at leading order, 5000 per point, with the decays forced, and showered and hadronised with Pythia~8~\cite{pythia} (Monash tune, multiple interactions on).
+The detector is CMS simulated with Delphes~\cite{delphes}, through the experiment entry \texttt{cms-13tev-run2@0.1.1}, whose card makes three changes to the stock CMS card: anti-$k_T$ jets of radius 0.4 rather than 0.5, no lepton isolation in Delphes (it is applied in the selection), and jets kept when they overlap a lepton (overlap removal is applied in the selection).
+The stock card would remove the non-isolated muons of boosted $N$ decays before the selection sees them.
+
+The objects and the selection are those of Ref.~\cite{cms}, implemented in the entry and summarised in Table~\ref{tab:objects}.
+Events have exactly two muons and no further electron or muon above $10\,\GeV$, a dimuon mass above $150\,\GeV$, and are recorded by a single-muon trigger with a threshold of $50\,\GeV$, whose efficiency is taken as 0.9 (CMS quotes 80--95\% for the signal).
+They fall into three categories by the number of large-radius jets: SR1 with none, two isolated muons and at least four small-radius jets; SR2 with one, at least one isolated muon and at least two small-radius jets; and SR3 with two or more.
+The observable is the reconstructed $Z'$ mass, from the two $N$ candidates paired as the paper describes, after requiring $m(N) > 80\,\GeV$ and $m(Z') > 300\,\GeV$.
+The background in each bin is the post-fit background CMS publishes on HEPData.
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabularx}{\linewidth}{@{}l Y R{0.2\linewidth}@{}}
+\toprule
+\textbf{Object} & \textbf{Definition} & \textbf{Requirement} \\
+\midrule
+Muon & $p_T > 75\,\GeV$, $|\eta| < 2.4$, high-$p_T$ identification & two, of either charge \\
+Isolated muon & as above, with track isolation below 0.1 & per category \\
+Small-radius jet & anti-$k_T$, $R = 0.4$, $p_T > 40\,\GeV$, $|\eta| < 2.7$ & per category \\
+Large-radius jet & anti-$k_T$, $R = 0.8$, $p_T > 300\,\GeV$, $|\eta| < 2.7$, $m_{\text{SD}} > 40\,\GeV$ & per category \\
+Overlap & jets within $\Delta R < 0.4$ of a muon, or $1.0$ of a large-radius jet, removed & \\
+\bottomrule
+\end{tabularx}
+\caption{Object definitions of the selection, from Ref.~\cite{cms}.}
+\label{tab:objects}
+\end{table}

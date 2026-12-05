@@ -1,0 +1,36 @@
+The decay of $N$ sets the regime of the search: it assumes $N$ decays at the interaction point.
+With $M_{W_R} \gg m_N$ the decay $N \to \mu q\bar{q}'$ proceeds through an off-shell $W_R$, like muon decay, and its naive-dimensional-analysis estimate, summed over both charges of the muon ($N$ is Majorana) and the channels $u\bar{d}$ and $c\bar{s}$, is
+\begin{align}
+\Gamma_N &\sim \frac{N_c\, g_R^4\, m_N^5}{64\pi^3 M_{W_R}^4} \nonumber\\
+&\approx 5.17\times 10^{-10}\,\GeV\; \phscale{g_R}{0.65}{4} \phscale{m_N}{100\,\GeV}{5} \phscale{5\,\TeV}{M_{W_R}}{4} ,
+\label{eq:nda}
+\end{align}
+which gives a decay length
+\begin{equation}
+c\tau_N \approx 0.38\,\mu\mathrm{m}\; \phscale{0.65}{g_R}{4} \phscale{100\,\GeV}{m_N}{5} \phscale{M_{W_R}}{5\,\TeV}{4} .
+\label{eq:ctau}
+\end{equation}
+Above $m_N \approx 180\,\GeV$ the channel $t\bar{b}$ opens and adds to Eq.~\eqref{eq:nda} with its phase-space suppression.
+The estimates come from \texttt{EstimateDecayWidthNDA}, one request per channel and mass, saved with the records.
+
+Table~\ref{tab:nda} compares them with the width MadGraph computes from the full model.
+The ratio is $0.36$ at every mass, constant to within 5\% while the width changes by five orders of magnitude, so the $m_N^5/M_{W_R}^4$ scaling of Eq.~\eqref{eq:nda} holds and only its normalisation is off, by the factor typical of three-body estimates.
+With the computed width, $c\tau_N$ is at most $1.1\,\mu$m, so $N$ decays promptly at every point of the scan.
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$m_N$ [GeV] & $\Gamma_{\text{NDA}}$ [GeV] & $\Gamma_{\text{MG5}}$ [GeV] & $\Gamma_{\text{MG5}}/\Gamma_{\text{NDA}}$ & $c\tau_N$ [$\mu$m] \\
+\midrule
+100 & $5.17\times 10^{-10}$ & $1.83\times 10^{-10}$ & 0.354 & 1.1 \\
+250 & $5.09\times 10^{-8}$ & $1.81\times 10^{-8}$ & 0.355 & 0.011 \\
+500 & $1.90\times 10^{-6}$ & $6.96\times 10^{-7}$ & 0.366 & 0.00028 \\
+750 & $1.59\times 10^{-5}$ & $5.88\times 10^{-6}$ & 0.369 & 3.4e-05 \\
+1000 & $7.06\times 10^{-5}$ & $2.62\times 10^{-5}$ & 0.371 & 7.5e-06 \\
+1100 & $1.15\times 10^{-4}$ & $4.29\times 10^{-5}$ & 0.373 & 4.6e-06 \\
+\bottomrule
+\end{tabular}
+\caption{The width of $N$ from the NDA estimate and from MadGraph at $M_{W_R} = 5\,\TeV$, and the decay length from the MadGraph width.}
+\label{tab:nda}
+\end{table}

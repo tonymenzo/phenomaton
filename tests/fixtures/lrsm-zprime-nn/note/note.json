@@ -1,0 +1,227 @@
+{
+ "schema": "phenomaton-note/1",
+ "title": "Heavy Majorana neutrinos from a right-handed $Z'$",
+ "short_title": "Heavy neutrinos from a right-handed $Z'$",
+ "assay": {
+  "id": "lrsm-zprime-nn",
+  "kind": "viability",
+  "plan": [
+   "Build",
+   "Constrain",
+   "Sensitivity"
+  ]
+ },
+ "date": "5 November 2026",
+ "authors": [
+  "Tony Menzo"
+ ],
+ "prepared_with": {
+  "harness": "Claude Code",
+  "models": [
+   "Claude Opus 5.5"
+  ]
+ },
+ "punchline": "The CMS dimuon search excludes the left-right symmetric $Z' \\to NN$ benchmark for $M_{Z'} < 4.3\\,\\TeV$ at $m_N = 100\\,\\GeV$ and for $M_{Z'} < 4.0\\,\\TeV$ at $m_N = M_{Z'}/4$, and with $3000\\,\\invfb$ the same search reaches beyond $4.4\\,\\TeV$, the end of the grid, in both planes.",
+ "overview": "We test the left-right symmetric benchmark of CMS-EXO-20-006, in which a right-handed $Z'$ decays to two heavy Majorana neutrinos that each decay to a muon and two quarks, against the CMS search that targets it, and project that search to the HL-LHC. The neutrino width follows its NDA scaling, $\\Gamma_N \\propto g_R^4 m_N^5/M_{W_R}^4$, over five decades at 0.36 of its normalisation, and the neutrinos decay promptly. The experiment entry reproduces the published expected limits within a factor of 0.59 to 1.34, and the rates are leading order. Dilepton resonance searches, not evaluated here, may constrain this $Z'$ more strongly.",
+ "question": "Is the left-right symmetric $Z' \\to NN$, $N \\to \\mu q\\bar{q}'$ benchmark still viable after Run~2, and how far will the HL-LHC reach?",
+ "findings": [
+  {
+   "stage": "Build",
+   "text": "Width of $N$ from MadGraph against the NDA estimate, $m_N = 0.1$--$1.1\\,\\TeV$",
+   "result": "ratio 0.354--0.373 (scaling holds); $c\\tau_N \\leq 1.1\\,\\mu$m",
+   "gate": "passed",
+   "record": "records/nda.json"
+  },
+  {
+   "stage": "Constrain",
+   "text": "Benchmark rate against the observed CMS limit at $138\\,\\invfb$",
+   "result": "$M_{Z'} < 4.31$ and $3.99\\,\\TeV$ excluded",
+   "gate": "passed",
+   "record": "records/exclusion.json"
+  },
+  {
+   "stage": "Sensitivity",
+   "text": "Expected limits of the entry against the published ones, $M_{Z'} \\geq 1\\,\\TeV$",
+   "result": "ratio 0.59--1.34",
+   "gate": "passed",
+   "record": "records/calibration.json"
+  },
+  {
+   "stage": "Sensitivity",
+   "text": "Benchmark rate against the expected limit at $3000\\,\\invfb$",
+   "result": "reached beyond $4.4\\,\\TeV$",
+   "gate": "passed",
+   "record": "records/limits_3000fb.json"
+  }
+ ],
+ "sections": [
+  {
+   "type": "Build",
+   "title": "Model",
+   "file": "sections/model.tex"
+  },
+  {
+   "type": "Build",
+   "title": "NDA estimates",
+   "file": "sections/nda-estimates.tex"
+  },
+  {
+   "type": "Build",
+   "title": "Widths and production",
+   "file": "sections/widths-and-production.tex"
+  },
+  {
+   "type": "Constrain",
+   "title": "Existing constraints",
+   "file": "sections/existing-constraints.tex"
+  },
+  {
+   "type": "Sensitivity",
+   "title": "Simulation and event selection",
+   "file": "sections/simulation-and-event-selection.tex"
+  },
+  {
+   "type": "Sensitivity",
+   "title": "Results",
+   "file": "sections/results.tex"
+  }
+ ],
+ "summary": "sections/summary.tex",
+ "open_issues": [
+  "Dilepton resonance searches, which see the $Z'$ through its 2.2--2.4\\% branching fraction to each lepton pair, are not evaluated.",
+  "The searches for $W_R \\to \\ell N$ are not checked against $M_{W_R} = 5\\,\\TeV$.",
+  "Rates are leading order; the published exclusion, $4.42\\,\\TeV$, lies $0.1\\,\\TeV$ above ours.",
+  "The large-radius-jet categories select 20 to 23\\% of the signal where the paper quotes 7 to 16\\%; the cause is not found and no correction is applied.",
+  "The decay-chain rate is 0.93--0.95 of $\\sigma(pp \\to Z' \\to NN)$ although $N$ decays only to $\\mu q\\bar{q}'$; generator-level cuts on the decay products are the likely cause, and are not checked.",
+  "No systematic uncertainty enters the limits; the published limits include them."
+ ],
+ "provenance": {
+  "tools": [
+   {
+    "name": "EstimateDecayWidthNDA",
+    "toolkit": "heptapod",
+    "version": "3.4.0"
+   },
+   {
+    "name": "MadGraphFromRunCard",
+    "toolkit": "heptapod",
+    "version": "3.3.2"
+   },
+   {
+    "name": "PythiaFromRunCard",
+    "toolkit": "heptapod",
+    "version": "3.3.2"
+   },
+   {
+    "name": "DelphesFromHepMC",
+    "toolkit": "heptapod",
+    "version": "3.3.2"
+   },
+   {
+    "name": "YieldsFromEntry",
+    "toolkit": "phenomaton",
+    "version": "0.4.0"
+   },
+   {
+    "name": "BuildEfficiencyMap",
+    "toolkit": "recordkit",
+    "version": "0.2.0"
+   },
+   {
+    "name": "BuildRateLimitTable",
+    "toolkit": "recordkit",
+    "version": "0.2.0"
+   }
+  ],
+  "environment": [
+   "MadGraph5\\_aMC@NLO at leading order, Pythia~8 (Monash, multiple interactions on), Delphes with the entry's card."
+  ],
+  "artifacts": [
+   {
+    "what": "Experiment entry",
+    "path": "cms-13tev-run2@0.1.1"
+   },
+   {
+    "what": "Records",
+    "path": "records/"
+   },
+   {
+    "what": "Figures",
+    "path": "note/figures.py"
+   }
+  ],
+  "regenerate": [
+   "sh run_grid.sh                                  # 18 points, MadGraph, Pythia and Delphes",
+   "python -m recordkit.sensitivity efficiency-map records/efficiency_map_spec.json -o records/efficiency_map.json",
+   "python -m recordkit.sensitivity limit-table records/efficiency_map.json --luminosity-fb 3000 --status projected -o records/limits_3000fb.json",
+   "python records/make_records.py && python -m phenomaton.notebook build note/figures.py",
+   "python -m phenomaton.note build note"
+  ]
+ },
+ "records": [
+  {
+   "number": "$\\Gamma_{\\text{MG5}}/\\Gamma_{\\text{NDA}} = 0.354$--$0.373$",
+   "record": "records/nda.json",
+   "kind": "computed"
+  },
+  {
+   "number": "NDA requests and responses",
+   "record": "records/nda_tool.json",
+   "kind": "estimate"
+  },
+  {
+   "number": "widths, branching fractions, rates",
+   "record": "records/benchmark.json",
+   "kind": "computed"
+  },
+  {
+   "number": "$M_{Z'} < 4.31$, $3.99\\,\\TeV$",
+   "record": "records/exclusion.json",
+   "kind": "computed"
+  },
+  {
+   "number": "$4.42\\,\\TeV$ (published)",
+   "record": "arXiv:2307.06959, abstract",
+   "kind": "published"
+  },
+  {
+   "number": "ratio 0.59--1.34",
+   "record": "records/calibration.json",
+   "kind": "computed"
+  },
+  {
+   "number": "limits at $138\\,\\invfb$",
+   "record": "records/limits_138fb.json",
+   "kind": "computed"
+  },
+  {
+   "number": "reached beyond $4.4\\,\\TeV$",
+   "record": "records/limits_3000fb.json",
+   "kind": "computed"
+  }
+ ],
+ "references": [
+  {
+   "key": "cms",
+   "text": "CMS Collaboration, Search for $Z'$ bosons decaying to pairs of heavy Majorana neutrinos in proton-proton collisions at $\\sqrt{s} = 13\\,\\TeV$, arXiv:2307.06959 (CMS-EXO-20-006)."
+  },
+  {
+   "key": "mattelaer",
+   "text": "O. Mattelaer, M. Mitra and R. Ruiz, Automated neutrino jet and top jet predictions at next-to-leading-order with parton shower matching in effective left-right symmetric models, arXiv:1610.08985."
+  },
+  {
+   "key": "madgraph",
+   "text": "J. Alwall et al., The automated computation of tree-level and next-to-leading order differential cross sections, and their matching to parton shower simulations, JHEP 07 (2014) 079, arXiv:1405.0301."
+  },
+  {
+   "key": "pythia",
+   "text": "C. Bierlich et al., A comprehensive guide to the physics and usage of PYTHIA 8.3, SciPost Phys. Codeb. 8 (2022), arXiv:2203.11601."
+  },
+  {
+   "key": "delphes",
+   "text": "J. de Favereau et al., DELPHES 3: a modular framework for fast simulation of a generic collider experiment, JHEP 02 (2014) 057, arXiv:1307.6346."
+  }
+ ],
+ "packages": [],
+ "macros": ""
+}

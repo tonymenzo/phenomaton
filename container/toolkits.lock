@@ -1,0 +1,33 @@
+# The toolkits the image holds: for each, the versions, where each version's
+# release tarball is, and the sha256 of exactly that file. container/build.sh
+# fetches each one, refuses any whose bytes are not these, and builds from
+# nothing else. Read by container/toolkits.py; explained in container/README.md.
+#
+#   version   the toolkit's own (its toolkit.yaml must say the same); a string
+#   default   true on exactly one version of each toolkit: the one a session
+#             runs unless it chooses another. It must be the version the
+#             default phenomaton's loadouts pin, or the build stops.
+#   sha256    of the tarball
+#   repo, tag, asset     a GitHub release asset (fetched with `gh`, so a private
+#                        repository works with your login or GH_TOKEN), or
+#   url                  an https address
+#
+# Listing a version other than the default claims that it runs in the image's
+# environment, which is built for the default: see "Compatible with this
+# image" in container/README.md before adding one.
+schema: 1
+toolkits:
+  heptapod:
+    - version: "3.15.0"
+      default: true
+      repo: tonymenzo/heptapod
+      tag: v3.15.0
+      asset: heptapod-3.15.0.tar.gz
+      sha256: 351990ee7f25ab2e9054406eaf06a26b844926cbf6209ca784e5d66ead052dff
+  phenomaton:
+    - version: "0.13.6"
+      default: true
+      repo: tonymenzo/phenomaton
+      tag: v0.13.6
+      asset: phenomaton-0.13.6.tar.gz
+      sha256: 1117ee938038117e9b468287049b61d066aa21d60883c2595834951dd9c865e7

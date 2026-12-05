@@ -1,0 +1,3 @@
+{"event": "agent_started", "id": "ag-root01", "label": "assay lead", "parent": null, "model": "claude-opus-5-5", "engine": "claude", "harness": "conjure", "ts": "2026-11-15T21:50:00Z"}
+{"event": "agent_started", "id": "ag-sens02", "label": "sensitivity agent", "parent": "ag-root01", "model": "gpt-5.5", "engine": "codex", "harness": "conjure", "ts": "2026-11-15T22:00:00Z"}
+{"event": "agent_ended", "id": "ag-sens02", "ts": "2026-11-15T23:10:00Z"}

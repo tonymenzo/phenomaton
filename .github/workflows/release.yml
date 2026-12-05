@@ -1,0 +1,286 @@
+# Build what a release ships: the container image for linux/amd64 and
+# linux/arm64 on native runners, each checked with the image's own check (no
+# model call), the toolkit's own package, and the desktop application's Linux
+# packages.
+#
+# A tag v<version> publishes:
+#   ghcr.io/<owner>/phenomaton:<version>   (multi-arch, signed, and :latest)
+#   phenomaton-<version>.tar.gz and phenomaton.tar.gz (the same file), the
+#     toolkit as `tb install` takes it, attached to the release
+#   the .deb and .rpm packages, attached to the release
+# A manual run builds and checks everything and publishes nothing, unless
+# "publish" is ticked, in which case the image is pushed as sha-<commit>.
+#
+# The image's toolkits are the release tarballs container/toolkits.lock lists,
+# each checked against the sha256 written there. On a tag, the package built
+# here must itself be the one the lock lists for this version, or nothing is
+# released: put its sha256 in the lock before tagging (container/README.md,
+# "Releasing"). The harness and the environment image's recipe come from
+# three other repositories, laid out beside this one as container/build.sh
+# expects. Public repositories are read with the workflow's own token. For one
+# that is not, set the repository secret SOURCES_TOKEN (a fine-grained token
+# with read access to its contents and release assets).
+# The signed macOS application is built on the maintainer's machine
+# (scripts/sign_macos.sh), since the signing certificate does not leave it.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the image (as sha-<commit>)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/phenomaton
+  HEPTAPOD_REPOSITORY: ${{ vars.HEPTAPOD_REPOSITORY || 'tonymenzo/heptapod' }}
+  HYLO_REPOSITORY: ${{ vars.HYLO_REPOSITORY || 'tonymenzo/hylo' }}
+  TOOLTRACE_REPOSITORY: ${{ vars.TOOLTRACE_REPOSITORY || 'tonymenzo/tooltrace' }}
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version="$(sed -n 's/^version: *//p' toolkit.yaml | head -n 1)"
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no version in toolkit.yaml"; exit 1; }
+          if [[ "${GITHUB_REF_TYPE}" == tag ]]; then
+            [[ "${GITHUB_REF_NAME}" == "v${version}" ]] || { echo "tag ${GITHUB_REF_NAME} is not v${version}"; exit 1; }
+            tag="${version}"; publish=true
+          else
+            tag="sha-${GITHUB_SHA::7}"; publish="${{ inputs.publish }}"
+          fi
+          { echo "version=${version}"; echo "tag=${tag}"; echo "publish=${publish}"; } >> "${GITHUB_OUTPUT}"
+
+  toolkit:
+    # phenomaton-<version>.tar.gz, by the recipe a developer uses (scripts/pack_release.sh).
+    needs: version
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write          # attaching the package to the release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install toolbase==0.18.0 pyyaml
+      - name: Pack
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == tag ]]; then ref="${GITHUB_REF_NAME}"; else ref=HEAD; fi
+          scripts/pack_release.sh "${ref}" build
+      - name: Compare with the lock
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # The image is built from what the lock lists. On a tag the package made here must be
+          # that file; between releases the lock still lists the last release, and this only reports.
+          python - <<'PY'
+          import hashlib, os, sys
+          sys.path.insert(0, "container")
+          import toolkits
+          version = os.environ["VERSION"]
+          lock = toolkits.load_lock(toolkits.Path("container/toolkits.lock"))
+          got = hashlib.sha256(open(f"build/phenomaton-{version}.tar.gz", "rb").read()).hexdigest()
+          default = lock["phenomaton"][0]
+          print(f"built   phenomaton {version}  sha256 {got}")
+          print(f"locked  phenomaton {default.version}  sha256 {default.sha256}")
+          if (default.version, default.sha256) != (version, got):
+              msg = "the lock's default phenomaton is not the package built from this commit"
+              if os.environ["GITHUB_REF_TYPE"] == "tag":
+                  sys.exit(msg + ": set its version and sha256 in container/toolkits.lock, then tag")
+              print(f"::notice::{msg} (expected between releases)")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolkit
+          path: build/phenomaton*.tar.gz
+          if-no-files-found: error
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "phenomaton@${GITHUB_REF_NAME#v}" --notes "" --verify-tag
+          gh release upload "${GITHUB_REF_NAME}" --clobber \
+            "build/phenomaton-${GITHUB_REF_NAME#v}.tar.gz" build/phenomaton.tar.gz
+
+  image:
+    needs: [version, toolkit]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker system prune -af >/dev/null
+          df -h / | tail -n 1
+
+      - uses: actions/checkout@v4
+        with:
+          path: phenomaton
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.HEPTAPOD_REPOSITORY }}
+          token: ${{ secrets.SOURCES_TOKEN || github.token }}
+          path: heptapod
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.HYLO_REPOSITORY }}
+          path: hylo
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.TOOLTRACE_REPOSITORY }}
+          token: ${{ secrets.SOURCES_TOKEN || github.token }}
+          path: tooltrace
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      # On a tag, this commit's own package comes from the job above, since it is not yet a
+      # release asset another job could download; the build still requires the lock's sha256.
+      # Between releases the lock lists the last release, whose asset is downloaded like the rest.
+      - uses: actions/download-artifact@v4
+        with:
+          name: toolkit
+          path: ${{ runner.temp }}/tarballs
+
+      - name: Build
+        working-directory: phenomaton
+        env:
+          RUNTIME: docker
+          PYTHON: python
+          IMAGE_TAG: ${{ env.IMAGE }}:${{ needs.version.outputs.tag }}-${{ matrix.arch }}
+          TOOLKIT_TARBALLS: ${{ github.ref_type == 'tag' && format('{0}/tarballs', runner.temp) || '' }}
+          GH_TOKEN: ${{ secrets.SOURCES_TOKEN || github.token }}     # the toolkits' release assets, private repositories included
+        run: IMAGE="${IMAGE_TAG}" container/build.sh
+
+      - name: Check the image
+        env:
+          PHENOMATON_RUNTIME: docker
+          PHENOMATON_IMAGE: ${{ env.IMAGE }}:${{ needs.version.outputs.tag }}-${{ matrix.arch }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/project" && cd "${RUNNER_TEMP}/project"
+          export PHENOMATON_STATE="${RUNNER_TEMP}/state"
+          "${GITHUB_WORKSPACE}/phenomaton/container/phenomaton" check
+
+      - uses: docker/login-action@v3
+        if: needs.version.outputs.publish == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        if: needs.version.outputs.publish == 'true'
+        run: docker push "${IMAGE}:${{ needs.version.outputs.tag }}-${{ matrix.arch }}"
+
+  manifest:
+    needs: [version, image]
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write          # keyless signing of the published image
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the multi-arch tag
+        id: publish
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          tags=(-t "${IMAGE}:${TAG}")
+          [[ "${GITHUB_REF_TYPE}" == tag ]] && tags+=(-t "${IMAGE}:latest")
+          docker buildx imagetools create "${tags[@]}" "${IMAGE}:${TAG}-amd64" "${IMAGE}:${TAG}-arm64"
+          digest="$(docker buildx imagetools inspect "${IMAGE}:${TAG}" --format '{{.Manifest.Digest}}')"
+          [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "could not read the digest"; exit 1; }
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
+          echo "${IMAGE}:${TAG}@${digest}" >> "${GITHUB_STEP_SUMMARY}"
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign
+        run: cosign sign --yes "${IMAGE}@${{ steps.publish.outputs.digest }}"
+
+  packages:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write          # attaching the packages to the release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf rpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        working-directory: app
+        run: |
+          npm ci
+          npx tauri build --bundles deb,rpm
+      - name: Unit tests
+        run: cargo test --manifest-path app/src-tauri/Cargo.toml
+      - name: The packages carry the release's version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # The application's version is toolkit.yaml's (app/src-tauri/build.rs stops the build otherwise).
+          ls app/src-tauri/target/release/bundle/deb/Phenomaton_"${VERSION}"_*.deb \
+             app/src-tauri/target/release/bundle/rpm/Phenomaton-"${VERSION}"-*.rpm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.arch }}
+          path: |
+            app/src-tauri/target/release/bundle/deb/*.deb
+            app/src-tauri/target/release/bundle/rpm/*.rpm
+          if-no-files-found: error
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --title "phenomaton@${GITHUB_REF_NAME#v}" --notes "" --verify-tag
+          gh release upload "${GITHUB_REF_NAME}" --clobber \
+            app/src-tauri/target/release/bundle/deb/*.deb app/src-tauri/target/release/bundle/rpm/*.rpm

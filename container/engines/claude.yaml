@@ -1,0 +1,18 @@
+# Claude Code engine: every agent is a Claude Agent SDK session, authenticated by
+# the key in the credentials file or by `claude` logged in inside the container
+# (container/README.md). The root runs on Opus; helpers are held to Sonnet.
+llms:
+  default:
+    provider: anthropic        # required by the schema; the claude_agent engine does not use it
+root:
+  engine: claude_agent
+  model: opus
+  tools: [Read, Write, Edit, Bash, Grep, Glob]
+  permissions: {Read: allow, Write: allow, Edit: allow, Bash: allow, Grep: allow, Glob: allow}
+models:
+  allow: ["claude/sonnet"]
+  default: claude/sonnet
+  notes:
+    claude/sonnet: >-
+      Workhorse. For well-specified work with a fixed check, given a brief
+      that states the question, the inputs, the conventions and the check.

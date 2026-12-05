@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[test,analysis]'
+      - run: pytest -q
+
+  presets:
+    # The six hylo presets are generated; a hand edit, or a block changed without regenerating, fails here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml
+      - run: python scripts/compose_presets.py --check
+
+  launcher:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n container/phenomaton container/build.sh container/entrypoint.sh container/check.sh scripts/link_skills.sh scripts/sign_macos.sh scripts/pack_release.sh
+      - run: shellcheck -S error container/phenomaton container/build.sh container/entrypoint.sh container/check.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m py_compile container/session.py container/toolkits.py scripts/pack_toolkit.py hylo/web/hook.py
+      # The lock reads, and names one default per toolkit (the tests compare it with the loadouts' pins).
+      - run: pip install pyyaml && python container/toolkits.py check --lock container/toolkits.lock
+      - run: python -c "import json; json.load(open('hylo/web/manifest.json'))"
+
+  app:
+    # The desktop app's unit tests (the address check, the navigation rule, the project check). Its
+    # build also stops if the application's version is not toolkit.yaml's (app/src-tauri/build.rs).
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path app/src-tauri/Cargo.toml

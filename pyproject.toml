@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phenomaton"
+version = "0.13.6"
+description = "A phenomenologist in a coding agent: procedure skills, the constraint entry format and the note, on the HEPTAPOD tools"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+authors = [{ name = "Tony Menzo" }]
+requires-python = ">=3.12,<3.14"
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+analysis = ["numpy", "scipy", "matplotlib"]
+test = ["pytest", "jsonschema"]
+
+[tool.setuptools]
+packages = ["phenomaton"]
+
+[tool.setuptools.package-data]
+phenomaton = ["note_assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

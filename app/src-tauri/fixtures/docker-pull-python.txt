@@ -1,0 +1,17 @@
+3.12-alpine: Pulling from library/python
+8ab1992027df: Already exists
+6d356b48c1c5: Pulling fs layer
+b90627b8f429: Pulling fs layer
+9cee687b648e: Pulling fs layer
+6d356b48c1c5: Waiting
+b90627b8f429: Verifying Checksum
+b90627b8f429: Download complete
+6d356b48c1c5: Verifying Checksum
+6d356b48c1c5: Download complete
+9cee687b648e: Download complete
+6d356b48c1c5: Pull complete
+b90627b8f429: Pull complete
+9cee687b648e: Pull complete
+Digest: sha256:218ad6ba54faeb7f1089f391c597a80c9d69ca88e561f71ebd77fb452d39249b
+Status: Downloaded newer image for python:3.12-alpine
+docker.io/library/python:3.12-alpine
