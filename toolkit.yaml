@@ -1,0 +1,51 @@
+name: phenomaton
+version: 0.13.6
+description: A phenomenologist in a coding agent. Procedure skills for an assay of a model, from
+  its Lagrangian to a verified UFO, its decay table, the constraints on it and the experiments that
+  could see the rest, delivered as an assay directory with constraint entries, a sensitivity map and
+  a note; tools that start, check and build the note. Runs on the HEPTAPOD tools.
+author: Tony Menzo
+license: GPL-3.0
+category: hep
+keywords: [phenomenology, bsm, feynrules, madgraph]
+python_version: '>=3.12,<3.14'
+expected_toolkits: [heptapod]
+
+config:
+  - name: base_directory
+    description: Working directory the tools resolve the note's paths against. Defaults to the
+      directory the harness launched `tb serve` from.
+    type: path
+    required: true
+    default: ${CWD}
+
+bundles:
+  # The note: its layout is fixed; building needs latexmk on PATH.
+  writeup:
+    deps: [pyyaml>=6.0]
+  # The figures notebook: executes note/figures.py with the house style.
+  figures:
+    deps: [pyyaml>=6.0, numpy, scipy, matplotlib]
+
+tools:
+  - module: tools.writeup
+    name: InitNoteTool
+    description: Start an assay's note -- note.json and one file per section of the plan -- in the fixed
+      Phenomaton layout, filled from data.
+    bundle: writeup
+  - module: tools.writeup
+    name: BuildNoteTool
+    description: Check an assay's note (plan, findings, sections, records, LaTeX fields), write note.tex
+      with the Phenomaton layout, compile it and report errors, unresolved references and wide lines.
+    bundle: writeup
+  - module: tools.writeup
+    name: BuildFiguresTool
+    description: Build a note's figures notebook -- execute note/figures.py, one cell per figure reading
+      records only, into note/figures.ipynb with each cell's output -- and report legibility warnings.
+    bundle: figures
+  - module: tools.writeup
+    name: CheckConstraintsTool
+    description: Check an assay's constraint entries (phenomaton-constraint/1) -- each measurement with its
+      source file, hash and quote, whether it applies and why, its conversion to the model's parameters and
+      the bound as data in them -- before BuildNote renders them.
+    bundle: writeup

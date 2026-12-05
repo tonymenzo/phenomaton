@@ -1,0 +1,14 @@
+{
+  "name": "phenomaton-app",
+  "private": true,
+  "version": "0.13.6",
+  "description": "The phenomaton desktop app: a window around the hub that starts and stops the backend.",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

@@ -1,0 +1,85 @@
+The benchmark is the left-right symmetric model in the effective form of Ref.~\cite{mattelaer}, which CMS uses to interpret its search~\cite{cms}.
+The gauge group $SU(3)_c \times SU(2)_L \times SU(2)_R \times U(1)_{B-L}$ is broken to the Standard Model at a scale that gives the right-handed bosons masses $M_{W_R}$ and $M_{Z'}$, and each generation carries a heavy Majorana neutrino $N_\ell$.
+Only the muon-flavoured neutrino $N \equiv N_\mu$ is kept light; $N_e$ and $N_\tau$ are decoupled at $10^{12}\,\GeV$.
+Table~\ref{tab:fields} lists the fields beyond the Standard Model.
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\textbf{Field} & \textbf{Spin} & $(SU(3)_c, SU(2)_L, SU(2)_R)_{B-L}$ & \textbf{Self-conjugate} & \textbf{Mass} \\
+\midrule
+$W_R^\pm$ & 1 & $(\mathbf{1}, \mathbf{1}, \mathbf{3})_0$ & no & $M_{W_R} = 5\,\TeV$ \\
+$Z'$ & 1 & $W_R^3$--$B$ mixture & yes & $M_{Z'}$ (scanned) \\
+$N_\ell$ & 1/2 & $(\mathbf{1}, \mathbf{1}, \mathbf{2})_{-1}$ & yes (Majorana) & $m_N$; $N_e$, $N_\tau$ at $10^{12}\,\GeV$ \\
+\bottomrule
+\end{tabular}
+\caption{The fields beyond the Standard Model, with $Q = T_{3L} + T_{3R} + (B-L)/2$. $N_\ell$ shares an $SU(2)_R$ doublet with $\ell_R$, and the $Z'$ is the massive mixture of $W_R^3$ and the $B-L$ boson $B$; the scalars that break $SU(2)_R \times U(1)_{B-L}$ are integrated out in the effective model.}
+\label{tab:fields}
+\end{table}
+
+The interactions that decide the phenomenology are the right-handed charged current and the neutral current of the $Z'$,
+\begin{align}
+\mathcal{L} \supset {}& \frac{g_R}{\sqrt{2}}\, W_{R\mu}^{+} \left( \bar{u}_R \gamma^\mu V^R d_R + \bar{N}_R \gamma^\mu \mu_R \right) + \text{h.c.} \nonumber\\
+& + Z'_\mu \sum_f \bar{f} \gamma^\mu \left( g^f_L P_L + g^f_R P_R \right) f ,
+\label{eq:lagrangian}
+\end{align}
+where the sum runs over the quarks, the charged leptons and the neutrinos including $N$, and the couplings $g^f_{L,R}$ are fixed by the $SU(2)_R \times U(1)_{B-L}$ charges and $g_R = g_L$~\cite{mattelaer}.
+The $Z'$ is produced in $q\bar{q}$ annihilation and decays to $NN$; each $N$ decays through an off-shell $W_R$ to a muon and two quarks, as in Fig.~\ref{fig:diagram}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{feynman}
+\vertex (q1) at (-3.0, 1.1) {$q$};
+\vertex (q2) at (-3.0,-1.1) {$\bar{q}$};
+\vertex (a) at (-1.6, 0);
+\vertex (b) at ( 0.0, 0);
+\vertex (n1) at (1.4, 1.0);
+\vertex (n2) at (1.4,-1.0);
+\vertex (m1) at (3.0, 2.0) {$\mu$};
+\vertex (w1) at (2.6, 0.6);
+\vertex (j1) at (3.9, 1.15) {$q$};
+\vertex (j2) at (3.9, 0.25) {$\bar{q}'$};
+\vertex (m2) at (3.0,-2.0) {$\mu$};
+\vertex (w2) at (2.6,-0.6);
+\vertex (j3) at (3.9,-0.25) {$q$};
+\vertex (j4) at (3.9,-1.15) {$\bar{q}'$};
+\diagram*{
+(q1) -- [fermion] (a) -- [fermion] (q2),
+(a) -- [boson, edge label=$Z'$] (b),
+(b) -- [plain, edge label=$N$] (n1),
+(b) -- [plain, edge label'=$N$] (n2),
+(n1) -- [fermion] (m1),
+(n1) -- [boson, edge label'=\small$W_R^*$] (w1),
+(w1) -- [fermion] (j1), (w1) -- [anti fermion] (j2),
+(n2) -- [fermion] (m2),
+(n2) -- [boson, edge label=\small$W_R^*$] (w2),
+(w2) -- [fermion] (j3), (w2) -- [anti fermion] (j4),
+};
+\end{feynman}
+\end{tikzpicture}
+\caption{The signal: $q\bar{q} \to Z' \to NN$, each $N \to \mu q \bar{q}'$ through an off-shell $W_R$. As Majorana fermions, the two $N$ give muons of the same or of opposite charge.}
+\label{fig:diagram}
+\end{figure}
+
+Table~\ref{tab:parameters} lists the parameters.
+The scan runs over $M_{Z'}$ from 0.6 to $4.4\,\TeV$ in two planes, $m_N = 100\,\GeV$ and $m_N = M_{Z'}/4$, the two benchmarks for which CMS publishes expected limits.
+The model is the UFO \texttt{EffLRSM\_NLO} of Ref.~\cite{mattelaer}, used as published.
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Card entry} \\
+\midrule
+$M_{Z'}$ & 0.6 to $4.4\,\TeV$ (scanned) & \texttt{mzr} \\
+$m_N$ & $100\,\GeV$, or $M_{Z'}/4$ & \texttt{mn2} \\
+$M_{W_R}$ & $5\,\TeV$ & \texttt{mwr} \\
+$g_R = g_L$ & 0.652 & from $m_W$ and $G_F$ \\
+$m_{N_e}$, $m_{N_\tau}$ & $10^{12}\,\GeV$ (decoupled) & \texttt{mn1}, \texttt{mn3} \\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the benchmark.}
+\label{tab:parameters}
+\end{table}

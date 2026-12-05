@@ -1,0 +1,26 @@
+# machine-specific wiring (written by tb connect)
+.mcp.json
+.codex/config.toml
+.toolbase/config/heptapod.yaml
+.toolbase/*.log
+# skills surfaced for development in place (scripts/link_skills.sh) or by toolbase
+.claude/skills/
+.claude/agents/
+.codex/skills/
+.claude/settings.local.json
+# assay work products
+assays/
+# python / latex / generator outputs
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+*.aux
+*.log
+*.out
+*.lhe
+*.lhe.gz
+py3_model.pkl
+py3_dec_model.pkl
+.DS_Store
+!tests/fixtures/*.lhe

@@ -1,0 +1,11 @@
+# written by the build
+note.tex
+note.pdf
+note-p1.png
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.out
+phenomaton-note.cls
+logo.pdf

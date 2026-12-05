@@ -1,0 +1,56 @@
+# phenomaton-solo: the ceiling of an agent that works alone (the solo presets, hylo/*-solo.yaml).
+# The default loadout's bundles and every procedure skill but delegation, which only an agent with
+# helpers or a parent needs.
+versions:
+  heptapod: 3.15.0
+  phenomaton: 0.13.6
+toolkits:
+  heptapod:
+    bundles:
+    - feynrules
+    - ufo
+    - processes
+    - process_validation
+    - nda
+    - hadrons
+    - ufoform
+    - form
+    - algebra
+    - eda
+    - wolfram
+    - mg5
+    - jobs
+    - event_gen
+    - events
+    - pythia
+    - pythia_cpp
+    - analysis
+    - truth
+    - selection
+    - experiment
+    - screen
+    - delphes
+    - rivet
+    - pdg
+    - literature
+    - inspire
+    - hepdata
+    - logging
+    skills:
+      disabled:
+      - pythia_forward_run_cards
+      - setup
+  phenomaton:
+    skills:
+      # an allow-list: every phenomaton skill but delegation (hylo honours enabled skills,
+      # not disabled ones)
+      enabled:
+      - assay
+      - bounds
+      - decay-table
+      - model-building
+      - nda
+      - rates-and-scans
+      - sensitivity
+      - tools
+      - writeup

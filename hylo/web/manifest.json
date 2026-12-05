@@ -1,0 +1,214 @@
+{
+  "id": "phenomaton",
+  "name": "phenomaton",
+  "theme": {
+    "css": "theme.css",
+    "mark": "mark.svg"
+  },
+  "toolkits": [
+    "heptapod",
+    "phenomaton"
+  ],
+  "preset_axes": {
+    "axes": [
+      {
+        "id": "interaction",
+        "label": "Interaction",
+        "options": [
+          {
+            "id": "assistant",
+            "label": "Assistant",
+            "description": "Answers each question as you ask it, building on the work so far."
+          },
+          {
+            "id": "autonomous",
+            "label": "Autonomous",
+            "description": "Takes one request and carries it through to a finished answer."
+          }
+        ]
+      },
+      {
+        "id": "organization",
+        "label": "Organization",
+        "options": [
+          {
+            "id": "solo",
+            "label": "Solo",
+            "description": "One agent does all of the work."
+          },
+          {
+            "id": "duo",
+            "label": "Duo",
+            "description": "A lead keeps the question and directs one worker throughout."
+          },
+          {
+            "id": "team",
+            "label": "Team",
+            "description": "A lead divides the work among workers it creates and reviews what they return."
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "when": {
+          "interaction": "assistant",
+          "organization": "solo"
+        },
+        "preset": "assistant-solo.yaml"
+      },
+      {
+        "when": {
+          "interaction": "assistant",
+          "organization": "duo"
+        },
+        "preset": "assistant-duo.yaml"
+      },
+      {
+        "when": {
+          "interaction": "assistant",
+          "organization": "team"
+        },
+        "preset": "assistant-team.yaml"
+      },
+      {
+        "when": {
+          "interaction": "autonomous",
+          "organization": "solo"
+        },
+        "preset": "autonomous-solo.yaml"
+      },
+      {
+        "when": {
+          "interaction": "autonomous",
+          "organization": "duo"
+        },
+        "preset": "autonomous-duo.yaml"
+      },
+      {
+        "when": {
+          "interaction": "autonomous",
+          "organization": "team"
+        },
+        "preset": "autonomous-team.yaml"
+      }
+    ]
+  },
+  "bundle_groups": {
+    "heptapod": [
+      {
+        "label": "Model construction",
+        "bundles": [
+          "feynrules",
+          "ufo",
+          "processes",
+          "process_validation",
+          "frgen",
+          "reverse"
+        ]
+      },
+      {
+        "label": "Analytic calculations",
+        "bundles": [
+          "nda",
+          "hadrons",
+          "ufoform",
+          "form",
+          "algebra",
+          "eda",
+          "wolfram",
+          "units"
+        ]
+      },
+      {
+        "label": "Loop calculations",
+        "bundles": [
+          "oneloop",
+          "oneloop_martin",
+          "looptools",
+          "packagex",
+          "martin",
+          "martin_run"
+        ]
+      },
+      {
+        "label": "Event generation",
+        "bundles": [
+          "mg5",
+          "jobs",
+          "event_gen",
+          "events",
+          "pythia",
+          "pythia_cpp",
+          "sherpa",
+          "sherpa_cpp"
+        ]
+      },
+      {
+        "label": "Response and analysis",
+        "bundles": [
+          "analysis",
+          "truth",
+          "selection",
+          "experiment",
+          "screen",
+          "delphes",
+          "rivet"
+        ]
+      },
+      {
+        "label": "Sources and data",
+        "bundles": [
+          "pdg",
+          "literature",
+          "inspire",
+          "hepdata",
+          "arxiv"
+        ]
+      },
+      {
+        "label": "Model-specific",
+        "bundles": [
+          "bsm",
+          "eft",
+          "llp"
+        ]
+      },
+      {
+        "label": "Scientific records",
+        "bundles": [
+          "logging",
+          "figures"
+        ]
+      }
+    ]
+  },
+  "fields": [
+    {
+      "name": "web",
+      "label": "Web search",
+      "type": "select",
+      "options": [
+        "search",
+        "off"
+      ],
+      "option_labels": {
+        "search": "On",
+        "off": "Off"
+      },
+      "default": "search"
+    }
+  ],
+  "report": {
+    "url": "https://github.com/tonymenzo/phenomaton/issues/new",
+    "label": "Report a problem"
+  },
+  "hook": "hook.py",
+  "harness": {
+    "offer": [
+      "claude_agent",
+      "codex"
+    ],
+    "default": "signed-in"
+  }
+}

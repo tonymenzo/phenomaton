@@ -1,0 +1,772 @@
+#!/usr/bin/env bash
+# phenomaton: run the appliance image on a laptop or a cluster.
+#
+#   phenomaton up [--port N] [--auto-approve] [--toolkit-version NAME=VERSION]
+#                                                  the page: start, watch, stop and replay sessions
+#   phenomaton session [--mode assistant|autonomous] [--agents team|duo|solo]
+#                 [--engine claude|codex] [--loadout NAME] [--port N] [--auto-approve]
+#                 [--toolkit-version NAME=VERSION]
+#                                                  one session without the page
+#
+# A project runs on one version of each toolkit. --toolkit-version (repeatable) sets it before
+# anything starts, to a version the image holds (natively, one installed here); it is remembered
+# in the project, so a later start without the option runs the same; NAME=default clears it.
+#   phenomaton doctor | check | shell
+#   phenomaton login claude --token | --api-key     subscription token (from `claude setup-token`) or API key
+#   phenomaton login codex --from-host | --api-key  this machine's Codex login, or an API key
+#   phenomaton login claude|codex                   sign in interactively inside the container
+#   phenomaton login status                         which credentials are set (never their values)
+#   phenomaton sessions
+#   phenomaton export SESSION [--no-files]         a record others can replay
+#   phenomaton replay RECORD(.tar.gz or directory) [--port N]
+#   phenomaton loadout list | export NAME | import FILE [--name NAME] [--replace]
+#   phenomaton toolkit list | add TARBALL-OR-DIRECTORY | remove NAME[@VERSION]
+#                                                  a toolbase toolkit of your own, beside the image's
+#
+# --program KEY=PATH (repeatable, on any command): use your own build of one of HEPTAPOD's programs
+# for this run, mounted read-only at its own path (mg5_path=/opt/my/MG5_aMC). To keep one, write
+# PHENOMATON_PROGRAM_MG5_PATH=/opt/my/MG5_aMC in ~/.config/phenomaton/container.env.
+#
+# Add --native to up, session, doctor, sessions, export or loadout to run on this machine
+# itself, with the tools installed here (tb install) instead of the image. The
+# agents are then held to the project by their engines' own sandboxes.
+#
+# The project is the current directory (or PHENOMATON_PROJECT). The container
+# sees that directory, a state directory of its own, and nothing else of yours.
+#
+#   PHENOMATON_IMAGE      image reference, or a .sif file for Apptainer
+#   PHENOMATON_RUNTIME    podman | docker | apptainer | singularity (first found)
+#   PHENOMATON_STATE      state directory   (~/.local/share/phenomaton)
+#   PHENOMATON_AUTHORS      the notes' author file (~/.config/phenomaton/authors.yaml), mounted read-only
+#   PHENOMATON_STYLE        your figure style (~/.config/phenomaton/figures.mplstyle), mounted read-only
+#   PHENOMATON_CREDENTIALS  env file with API keys, mode 600 (~/.config/phenomaton/credentials.env)
+#   PHENOMATON_TMP        node-local scratch for /tmp under Apptainer ($TMPDIR, else /tmp)
+#   PHENOMATON_BINDS      extra mounts, comma separated src[:dst][:ro] (a background store, Mathematica)
+#   PHENOMATON_WOLFRAM    macOS: off, to not use this Mac's own Mathematica (sandboxed; README); host, to insist on it
+#   PHENOMATON_WOLFRAMSCRIPT, PHENOMATON_FEYNRULES   for it: the wolframscript and the FeynRules directory
+#   PHENOMATON_PACKAGEX   for it: a directory holding Package-X's OneLoop.m, or off, to not download it
+#   PHENOMATON_FEYNCALC   for it: off, to not offer the image's FeynCalc and FeynArts to this Mac's Mathematica
+#   PHENOMATON_WOLFRAM_READ   for it: further directories Mathematica may read, colon separated (add-on packages)
+#                         (these four also as KEY=value lines in ~/.config/phenomaton/container.env)
+#   PHENOMATON_MEMORY, PHENOMATON_CPUS, PHENOMATON_PIDS   limits (OCI runtimes)
+#   PHENOMATON_PYTHON     --native: a Python with hylo and toolbase (default python3)
+#   PHENOMATON_NATIVE_NETWORK=1   --native: let the agents' shell use the network
+#   PHENOMATON_DNS        macOS with Podman: name servers for the container (default: this Mac's own; off: Podman's)
+#   PHENOMATON_DRY_RUN=1  print the container command instead of running it
+#
+# See container/README.md for what each protection does and does not cover.
+set -euo pipefail
+umask 077
+
+die() { echo "phenomaton: $*" >&2; exit 1; }
+
+case "${1:-}" in ""|-h|--help|help) sed -n '2,54p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac
+
+project="$(cd "${PHENOMATON_PROJECT:-$PWD}" && pwd -P)"
+state="${PHENOMATON_STATE:-${XDG_DATA_HOME:-$HOME/.local/share}/phenomaton}"
+creds="${PHENOMATON_CREDENTIALS:-${XDG_CONFIG_HOME:-$HOME/.config}/phenomaton/credentials.env}"
+image="${PHENOMATON_IMAGE:-}"
+port=8765
+
+# set_credential NAME [REPLACES]: store a secret in the credentials file (mode
+# 600). It is read from the terminal without echo, or from stdin when piped,
+# never from an argument, so it does not appear in the shell history or in
+# `ps`. REPLACES names a credential this one takes the place of: with both a
+# subscription token and an API key set, the engine would bill the key.
+set_credential() {
+  local name="$1" drop="${2:-}" value tmp
+  if [[ -t 0 ]]; then
+    read -r -s -p "Paste the value for ${name} (not shown): " value; echo >&2
+  else
+    IFS= read -r value || true
+  fi
+  value="${value#"${value%%[![:space:]]*}"}"; value="${value%"${value##*[![:space:]]}"}"
+  [[ -n "${value}" ]] || die "nothing given"
+  [[ "${value}" =~ ^[A-Za-z0-9._~+/=-]+$ ]] || die "that does not look like a token or key (unexpected characters)"
+  mkdir -p "$(dirname "${creds}")"; chmod 700 "$(dirname "${creds}")"
+  tmp="$(mktemp "${creds}.XXXXXX")"
+  { [[ -f "${creds}" ]] && grep -v -e "^${name}=" ${drop:+-e "^${drop}="} "${creds}" || true; printf '%s=%s\n' "${name}" "${value}"; } > "${tmp}"
+  chmod 600 "${tmp}"; mv "${tmp}" "${creds}"
+  echo "phenomaton: ${name} stored in ${creds} (mode 600)${drop:+; any ${drop} removed}" >&2
+}
+
+# The forms of `login` that only write a file need no container.
+if [[ "${1:-}" == login ]]; then
+  case "${2:-} ${3:-}" in
+    "claude --token") set_credential CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY; exit 0 ;;
+    "claude --api-key") set_credential ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN; exit 0 ;;
+    "codex --api-key") set_credential OPENAI_API_KEY; exit 0 ;;
+    "codex --from-host")
+      src="${CODEX_HOME:-$HOME/.codex}/auth.json"
+      [[ -f "${src}" ]] || die "no Codex login on this machine (${src}); run \`codex login\` first"
+      mkdir -p "${state}/.codex"; chmod 700 "${state}" "${state}/.codex"
+      cp "${src}" "${state}/.codex/auth.json"; chmod 600 "${state}/.codex/auth.json"
+      echo "phenomaton: this machine's Codex login copied into ${state}/.codex (mode 600)" >&2; exit 0 ;;
+    "status ")
+      for name in CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY OPENAI_API_KEY; do
+        if [[ -f "${creds}" ]] && grep -q "^${name}=." "${creds}"; then echo "  set      ${name}"; else echo "  not set  ${name}"; fi
+      done
+      [[ -f "${state}/.codex/auth.json" ]] && echo "  present  Codex login in the state directory" || echo "  absent   Codex login in the state directory"
+      [[ -f "${state}/.claude/.credentials.json" ]] && echo "  present  Claude login in the state directory" || echo "  absent   Claude login in the state directory"
+      exit 0 ;;
+  esac
+fi
+
+# --native anywhere on the line: this machine's own installs, no container.
+# --program KEY=PATH anywhere on the line: a program of your own, for this run.
+native=0; args=(); program_options=(); take=0
+for a in "$@"; do
+  if [[ "${take}" == 1 ]]; then program_options+=("${a}"); take=0
+  elif [[ "${a}" == --native ]]; then native=1
+  elif [[ "${a}" == --program ]]; then take=1
+  elif [[ "${a}" == --program=* ]]; then program_options+=("${a#--program=}")
+  else args+=("${a}"); fi
+done
+[[ "${take}" == 0 ]] || die "--program takes KEY=PATH"
+set -- ${args[@]+"${args[@]}"}
+
+if [[ "${native}" == 1 ]]; then
+  here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+  py="${PHENOMATON_PYTHON:-python3}"
+  command -v "${py}" >/dev/null 2>&1 || die "${py} not found; set PHENOMATON_PYTHON to a Python with hylo and toolbase"
+  "${py}" -c 'import hylo, toolbase, yaml' 2>/dev/null \
+    || die "${py} cannot import hylo and toolbase; set PHENOMATON_PYTHON to the Python they are installed in"
+  # Its directory first on PATH, so `hylo` and `tb` are the ones beside it.
+  pybin="$(cd "$(dirname "$(command -v "${py}")")" && pwd -P)"
+  kind=native runtime=native
+else
+runtime="${PHENOMATON_RUNTIME:-}"
+if [[ -z "${runtime}" ]]; then
+  for r in podman docker apptainer singularity; do
+    command -v "${r}" >/dev/null 2>&1 && { runtime="${r}"; break; }
+  done
+fi
+[[ -n "${runtime}" ]] || die "no container runtime found (podman, docker, apptainer or singularity); or run with --native"
+case "${runtime}" in
+  podman|docker) kind=oci ;;
+  apptainer|singularity) kind=sif ;;
+  *) die "unknown runtime ${runtime}" ;;
+esac
+[[ -n "${image}" ]] || die "set PHENOMATON_IMAGE to the image (or, for ${runtime}, the .sif file)"
+[[ "${kind}" == sif && ! -f "${image}" ]] && die "${image} is not a file; Apptainer runs a .sif"
+fi
+
+# The project must be a directory of its own: mounting a home directory would
+# hand the agents everything in it.
+case "${project}" in
+  "${HOME}"|/|/Users|/home|/tmp|/private/tmp) die "refusing to use ${project} as the project; cd to a directory for this work" ;;
+esac
+[[ "${state}" == "${project}" || "${state}" == "${project}/"* ]] && die "the state directory must not be inside the project"
+
+mkdir -p "${state}"
+chmod 700 "${state}"
+
+# On a Mac the project is mounted at its own path, not /work: the Mathematica
+# bridge needs a file to have one path on both sides, and a project's records
+# should not depend on whether the bridge was on. Linux keeps /work.
+work=/work
+[[ "${kind}" == oci && "$(uname -s)" == Darwin ]] && work="${project}"
+
+# A setting for the container on this machine: the environment, else a
+# `KEY=value` line in ~/.config/phenomaton/container.env (the file the desktop
+# app reads too, since an app has no shell environment). The file is read as
+# text, never run.
+setting() {
+  local name="$1" file="${XDG_CONFIG_HOME:-$HOME/.config}/phenomaton/container.env" line value=""
+  if [[ -n "${!name:-}" ]]; then printf '%s' "${!name}"; return 0; fi
+  [[ -f "${file}" ]] || return 0
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    [[ "${line}" == "${name}="* ]] && value="${line#*=}"
+  done < "${file}"
+  value="${value%\"}"; value="${value#\"}"
+  printf '%s' "${value}"
+}
+
+# Programs of your own (README, "Your own build of a program"): a build of one of HEPTAPOD's
+# external programs on this machine, used in place of the image's. Each is named by HEPTAPOD's
+# own setting for it, in ~/.config/phenomaton/container.env (PHENOMATON_PROGRAM_MG5_PATH=...) or
+# with --program for one run. They are read here, on the host, and never from the project or the
+# state directory, which the agents can write. Each is mounted read-only at its own path, and the
+# session script is told the list (PHENOMATON_PROGRAMS).
+PROGRAM_KEYS="wolframscript_path feynrules_path mg5_path pythia_path delphes_path rivet_path form_path sherpa_path looptools_path background_store"
+programs="" program_mounts=()
+# add_program KEY PATH WHERE-IT-WAS-SAID
+add_program() {
+  local key="$1" path="$2" said="$3" dir root home k known=0
+  for k in ${PROGRAM_KEYS}; do [[ "${k}" == "${key}" ]] && known=1; done
+  [[ "${known}" == 1 ]] || die "${said}: ${key} is not one of HEPTAPOD's program settings (${PROGRAM_KEYS// /, })"
+  [[ "${kind}" != native ]] || die "${said}: a program of your own is mounted into the container; with --native set it in ~/.config/phenomaton/paths.yaml or on the setup page"
+  [[ "${path}" == /* ]] || die "${said}: give the full path of ${key}, not ${path}"
+  [[ "${path}" != *[:\;,=]* && "${path}" != *[[:cntrl:]]* ]] || die "${said}: the path of ${key} has a character (: ; , = or a control character) a mount cannot carry"
+  [[ -e "${path}" ]] || die "${said}: ${path} does not exist"
+  if [[ "$(uname -s)" == Darwin ]]; then
+    # The container is Linux. A program built on this Mac cannot run in it.
+    case "${key}" in
+      background_store) ;;                                 # data: event files, read as they are
+      wolframscript_path|feynrules_path)
+        die "${said}: on a Mac, Mathematica and FeynRules reach the container through the bridge (PHENOMATON_FEYNRULES in container.env), not ${key}" ;;
+      mg5_path)
+        die "${said}: mg5_path cannot be a tree from this Mac: MadGraph compiles into its own tree, so one used here holds macOS binaries, and a fresh one could not be compiled in a read-only mount" ;;
+      *) die "${said}: ${key} names a program built for macOS, which cannot run in the Linux container; on a Mac only background_store can be yours (or run with --native)" ;;
+    esac
+  fi
+  # What is mounted: the directory itself; for a program that is one file, the directory holding
+  # it; for wolframscript inside an installation's Executables, the installation.
+  if [[ -d "${path}" ]]; then
+    root="$(cd "${path}" && pwd -P)"; path="${root}"
+  else
+    dir="$(cd "$(dirname "${path}")" && pwd -P)"; path="${dir}/$(basename "${path}")"; root="${dir}"
+    [[ "${key}" == wolframscript_path && "$(basename "${dir}")" == Executables ]] && root="$(dirname "${dir}")"
+  fi
+  home="$(cd "${HOME}" && pwd -P)"
+  [[ "${root}" != / && "${root}" == /*/* ]] || die "${said}: ${root} is a top-level directory; put ${key} in a directory of its own"
+  case "${root}/" in
+    /usr/*|/bin/*|/sbin/*|/lib/*|/lib64/*|/etc/*|/proc/*|/sys/*|/dev/*|/run/*|/boot/*|/work/*|/opt/phenomaton/*|/opt/phenomaton-*|/opt/conda/*|/opt/node/*|/home/phenomaton/*)
+      die "${said}: mounting ${root} would hide the image's own files there; put ${key} in a directory of its own" ;;
+  esac
+  case "${home}/" in "${root}/"*) die "${said}: ${root} is, or holds, your home directory; point ${key} at the program's own directory" ;; esac
+  case "${project}/" in "${root}/"*) die "${said}: ${root} is, or holds, this project; point ${key} at the program's own directory" ;; esac
+  case "${state}/" in "${root}/"*) die "${said}: ${root} is, or holds, the state directory; point ${key} at the program's own directory" ;; esac
+  case "${root}/" in "${project}/"*|"${state}/"*) die "${said}: ${root} is inside the project or the state directory, which the agents can write; a program of yours must be outside them" ;; esac
+  # A later naming of the same key (the command line, after the settings file) replaces the earlier.
+  local kept="" kept_mounts=() entry old IFS=';'
+  for entry in ${programs}; do [[ "${entry%%=*}" == "${key}" ]] || kept+="${kept:+;}${entry}"; done
+  unset IFS
+  programs="${kept:+${kept};}${key}=${path}"
+  program_roots="${program_roots:-}${program_roots:+;}${key}=${root}"
+}
+program_roots=""
+for k in ${PROGRAM_KEYS}; do
+  name="PHENOMATON_PROGRAM_$(printf '%s' "${k}" | tr '[:lower:]' '[:upper:]')"
+  value="$(setting "${name}")"
+  [[ -z "${value}" ]] || add_program "${k}" "${value}" "${name}"
+done
+for a in ${program_options[@]+"${program_options[@]}"}; do
+  [[ "${a}" == *=* ]] || die "--program takes KEY=PATH, not ${a}"
+  add_program "${a%%=*}" "${a#*=}" "--program"
+done
+# One read-only mount per directory, for the keys still named.
+if [[ -n "${programs}" ]]; then
+  IFS=';'
+  for entry in ${program_roots}; do
+    k="${entry%%=*}" root="${entry#*=}" live=0 dup=0
+    for e in ${programs}; do [[ "${e%%=*}" == "${k}" ]] && { case "${e#*=}/" in "${root}/"*) live=1 ;; esac; }; done
+    for m in ${program_mounts[@]+"${program_mounts[@]}"}; do [[ "${m}" == "${root}:${root}:ro" ]] && dup=1; done
+    [[ "${live}" == 1 && "${dup}" == 0 ]] && program_mounts+=("${root}:${root}:ro")
+  done
+  unset IFS
+fi
+
+# The Mathematica bridge (README, "Mathematica on a Mac"). The image holds no
+# Mathematica. On a Mac that has one, the container's wolframscript hands each
+# job to a helper here, which runs the Mac's own wolframscript under
+# sandbox-exec. PHENOMATON_WOLFRAM=off turns it off; =host insists on it, and
+# fails if it cannot start. Unset, it is on where it can be and silent where
+# it cannot.
+bridge=0 bridge_pid="" bridge_run="" bridge_fr="" bridge_base="" bridge_px="" bridge_ws="" bridge_py="" bridge_why=""
+bridge_want="$(setting PHENOMATON_WOLFRAM)"
+case "${bridge_want}" in
+  ""|host) ;;
+  0|off) bridge_want=off ;;
+  *) die "PHENOMATON_WOLFRAM is 'host', 'off' or unset" ;;
+esac
+# image_copy <label> <directory in the image> <a file it must hold> <name> <what>: something
+# the image ships, as a directory on this machine (the bridge's Mathematica runs here, not in
+# the container). It is copied out of the image once for each version, to the user's cache,
+# which no container can write. Prints the directory, or nothing.
+image_copy() {
+  local label="$1" from="$2" must="$3" name="$4" what="$5" ver dir tmp
+  ver="$("${runtime}" image inspect --format "{{ index .Config.Labels \"${label}\" }}" "${image}" 2>/dev/null || true)"
+  [[ "${ver}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+  dir="${XDG_CACHE_HOME:-$HOME/.cache}/phenomaton/${name}-${ver}"
+  if [[ ! -f "${dir}/${must}" ]]; then
+    [[ "${PHENOMATON_DRY_RUN:-0}" == 1 ]] && return 1
+    echo "phenomaton: first start: copying ${what} ${ver} out of the image" >&2
+    mkdir -p "$(dirname "${dir}")" && tmp="$(mktemp -d "${dir}.XXXXXX")" || return 1
+    if "${runtime}" run --rm --network none --entrypoint /bin/tar "${image}" -C "${from}" -cf - . 2>/dev/null \
+         | tar -xf - -C "${tmp}" 2>/dev/null && [[ -f "${tmp}/${must}" ]]; then
+      chmod -R go-w "${tmp}"; rm -rf "${dir}"; mv "${tmp}" "${dir}"
+    else
+      rm -rf "${tmp}"; return 1
+    fi
+  fi
+  (cd "${dir}" && pwd -P)
+}
+image_feynrules() { image_copy org.phenomaton.feynrules /opt/feynrules FeynRules.m feynrules FeynRules; }
+# image_base: the image's FeynCalc (with FeynArts), in a directory given to this Mac's Mathematica
+# as its base directory, whose Applications/ it searches after the user's own. Not when the
+# Mac's own base directory holds something Mathematica would then miss (a site licence,
+# packages or start-up files installed for all users), or with PHENOMATON_FEYNCALC=off.
+image_base() {
+  local d f
+  [[ "$(setting PHENOMATON_FEYNCALC)" == off ]] && return 1
+  for d in ${PHENOMATON_WOLFRAM_SYSTEM_BASES:-/Library/Mathematica /Library/Wolfram}; do
+    for f in Licensing Applications Autoload Kernel SystemFiles; do
+      [[ -n "$(ls -A "${d}/${f}" 2>/dev/null)" ]] && return 1
+    done
+  done
+  image_copy org.phenomaton.feyncalc /opt/wolfram Applications/FeynCalc/FeynCalc.m wolfram-feyncalc FeynCalc
+}
+# packagex_oneloop: Package-X's library of analytic one-loop results, OneLoop.m, for the packagex
+# bundle. Package-X is no longer distributed; FeynHelpers ships this one file by its author's
+# permission, so it is not in the image: it is fetched once from FeynHelpers' own repository, at
+# one commit, checked against its sha256, and kept in the user's cache. PHENOMATON_PACKAGEX names
+# a directory of your own holding OneLoop.m, or is `off`. Prints the directory, or nothing.
+PACKAGEX_VERSION=2.0.0
+PACKAGEX_COMMIT=f78a8c54218c7dab41864d490d2f43d829ffea5d
+PACKAGEX_SHA256=c831e3611cb6b8121eee8050d831437a42dff00e85ac41e17b32ec69186d680f
+packagex_oneloop() {
+  local named dir tmp url got f
+  named="$(setting PHENOMATON_PACKAGEX)"
+  [[ "${named}" == off ]] && return 1
+  if [[ -n "${named}" ]]; then
+    [[ -f "${named}/OneLoop.m" ]] || die "PHENOMATON_PACKAGEX (${named}) is not a directory holding OneLoop.m"
+    (cd "${named}" && pwd -P); return 0
+  fi
+  dir="${XDG_CACHE_HOME:-$HOME/.cache}/phenomaton/packagex-oneloop-${PACKAGEX_VERSION}"
+  if [[ ! -f "${dir}/OneLoop.m" ]]; then
+    [[ "${PHENOMATON_DRY_RUN:-0}" == 1 ]] && return 1
+    echo "phenomaton: first start: downloading Package-X's OneLoop.m from FeynHelpers ${PACKAGEX_VERSION} (github.com/FeynCalc/feynhelpers)" >&2
+    url="${PHENOMATON_PACKAGEX_URL:-https://raw.githubusercontent.com/FeynCalc/feynhelpers/${PACKAGEX_COMMIT}/ExternalTools/OneLoopFromPackageX}"
+    mkdir -p "$(dirname "${dir}")" && tmp="$(mktemp -d "${dir}.XXXXXX")" || return 1
+    for f in OneLoop.m Readme.md; do
+      curl -fsSL --max-time 60 -o "${tmp}/${f}" "${url}/${f}" 2>/dev/null || { rm -rf "${tmp}"; echo "phenomaton: it could not be downloaded; the packagex bundle is unavailable until a start with the network" >&2; return 1; }
+    done
+    got="$(shasum -a 256 "${tmp}/OneLoop.m" | cut -d' ' -f1)"
+    if [[ "${got}" != "${PACKAGEX_SHA256}" ]]; then
+      rm -rf "${tmp}"; echo "phenomaton: the downloaded OneLoop.m is not the pinned file (sha256 ${got}); not used" >&2; return 1
+    fi
+    chmod -R go-w "${tmp}"; rm -rf "${dir}"; mv "${tmp}" "${dir}"
+  fi
+  (cd "${dir}" && pwd -P)
+}
+find_bridge() {
+  local f
+  [[ "$(uname -s)" == Darwin && -x /usr/bin/sandbox-exec ]] \
+    || { bridge_why="it is for macOS (it confines Mathematica with sandbox-exec); elsewhere bind an install with PHENOMATON_BINDS"; return 1; }
+  [[ "${kind}" == oci ]] || { bridge_why="it needs Podman or Docker; with --native Mathematica is used directly"; return 1; }
+  bridge_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+  [[ -f "${bridge_dir}/wolfram_bridge.py" && -f "${bridge_dir}/wolframscript-bridge" ]] \
+    || { bridge_why="its files (wolfram_bridge.py, wolframscript-bridge) are not beside this launcher"; return 1; }
+  bridge_ws="$(setting PHENOMATON_WOLFRAMSCRIPT)"
+  [[ -n "${bridge_ws}" ]] || bridge_ws="$(command -v wolframscript || true)"
+  for f in /usr/local/bin/wolframscript /Applications/Mathematica.app/Contents/MacOS/wolframscript \
+           /Applications/Wolfram.app/Contents/MacOS/wolframscript "/Applications/Wolfram Engine.app/Contents/MacOS/wolframscript" \
+           /Applications/WolframScript.app/Contents/MacOS/wolframscript; do
+    [[ -z "${bridge_ws}" && -x "${f}" ]] && bridge_ws="${f}"
+  done
+  [[ -n "${bridge_ws}" && -x "${bridge_ws}" ]] || { bridge_why="no wolframscript was found on this Mac; set PHENOMATON_WOLFRAMSCRIPT"; return 1; }
+  # /usr/bin/python3 is a stub that offers to install the developer tools
+  # where they are missing: it is run only where they are present.
+  for f in "$(setting PHENOMATON_WOLFRAM_PYTHON)" \
+           "$(xcode-select -p >/dev/null 2>&1 && echo /usr/bin/python3 || true)" \
+           /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+    [[ -n "${f}" && -x "${f}" ]] && "${f}" -c 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1 \
+      && { bridge_py="${f}"; break; }
+  done
+  [[ -n "${bridge_py}" ]] || { bridge_why="it needs Python 3.9 or later (set PHENOMATON_WOLFRAM_PYTHON, or install the developer tools: xcode-select --install)"; return 1; }
+  # FeynRules: named here, else the one the native paths file names. Without
+  # it the bridge still serves everything but the feynrules bundle.
+  bridge_fr="$(setting PHENOMATON_FEYNRULES)"
+  f="${PHENOMATON_PATHS:-${XDG_CONFIG_HOME:-$HOME/.config}/phenomaton/paths.yaml}"
+  if [[ -z "${bridge_fr}" && -f "${f}" ]]; then
+    bridge_fr="$(sed -n 's/^[[:space:]]*feynrules_path:[[:space:]]*//p' "${f}" | head -n 1)"
+    bridge_fr="${bridge_fr%\"}"; bridge_fr="${bridge_fr#\"}"
+    [[ -f "${bridge_fr}/FeynRules.m" ]] || bridge_fr=""
+  fi
+  # Else the image's own, copied out once to this Mac for its Mathematica to load.
+  [[ -n "${bridge_fr}" ]] || bridge_fr="$(image_feynrules || true)"
+  if [[ -n "${bridge_fr}" ]]; then
+    # Mounted read-only in the container at this path: it must be FeynRules, not a directory holding it.
+    [[ -f "${bridge_fr}/FeynRules.m" ]] || { bridge_why="PHENOMATON_FEYNRULES (${bridge_fr}) is not a FeynRules directory (no FeynRules.m)"; return 1; }
+    bridge_fr="$(cd "${bridge_fr}" && pwd -P)"
+  fi
+  bridge_base="$(image_base || true)"
+  bridge_px="$(packagex_oneloop || true)"
+  return 0
+}
+if [[ "${bridge_want}" != off ]]; then
+  if find_bridge; then bridge=1
+  elif [[ "${bridge_want}" == host ]]; then die "PHENOMATON_WOLFRAM=host: ${bridge_why}"
+  fi
+fi
+
+# start_bridge: the helper, for the commands in which tools may run. It
+# listens on this machine's loopback only and stops with this launcher. Its
+# run directory (the stand-in wolframscript, the port and the run's token) is
+# outside the state directory, which the agents can write, and is mounted
+# read-only.
+start_bridge() {
+  [[ "${bridge}" == 1 ]] || return 0
+  local -a reads=()
+  local r i log max IFS=:
+  for r in $(setting PHENOMATON_WOLFRAM_READ); do [[ -n "${r}" ]] && reads+=(--read "${r}"); done
+  unset IFS
+  max="$(setting PHENOMATON_WOLFRAM_MAX_SECONDS)"
+  bridge_run="$(mktemp -d "${TMPDIR:-/tmp}/phenomaton-bridge.XXXXXXXX")"
+  bridge_run="$(cd "${bridge_run}" && pwd -P)"
+  trap stop_bridge EXIT
+  [[ "${PHENOMATON_DRY_RUN:-0}" == 1 ]] && return 0
+  log="${PHENOMATON_WOLFRAM_LOG:-${bridge_run}/helper.log}"
+  "${bridge_py}" "${bridge_dir}/wolfram_bridge.py" serve --project "${project}" --state "${state}" \
+      --run-dir "${bridge_run}" --wolframscript "${bridge_ws}" ${bridge_fr:+--feynrules "${bridge_fr}"} \
+      ${bridge_base:+--base "${bridge_base}"} ${bridge_px:+--read "${bridge_px}"} \
+      ${reads[@]+"${reads[@]}"} --max-seconds "${max:-1800}" --parent $$ >> "${log}" 2>&1 &
+  bridge_pid=$!
+  for i in $(seq 1 100); do
+    [[ -f "${bridge_run}/bridge.json" ]] && return 0
+    kill -0 "${bridge_pid}" 2>/dev/null || break
+    sleep 0.1
+  done
+  # Found but not starting: fatal only where it was insisted on.
+  if [[ "${bridge_want}" == host ]]; then
+    tail -n 5 "${log}" >&2 || true
+    die "the Mathematica bridge did not start"
+  fi
+  echo "phenomaton: the Mathematica bridge did not start ($(tail -n 1 "${log}" 2>/dev/null)); going on without Mathematica" >&2
+  stop_bridge; bridge=0 bridge_pid="" bridge_run=""
+}
+
+stop_bridge() {
+  if [[ -n "${bridge_pid}" ]]; then kill "${bridge_pid}" 2>/dev/null || true; wait "${bridge_pid}" 2>/dev/null || true; fi
+  [[ -n "${bridge_run}" ]] && rm -rf "${bridge_run}"
+  [[ -n "${ext_dir:-}" ]] && rm -rf "${ext_dir}"
+  return 0
+}
+
+# hub_extension: where you have added toolkits of your own, the page's tool picker lists them as
+# well. hylo reads what to list from its extension's manifest, so a copy of the extension that
+# names them is written, by the image, into a directory here on the host, which the hub then gets
+# read-only: it holds the page's own files and its hook, and the agents can write the state
+# directory and the project.
+ext_dir="" ext_mount=()
+hub_extension() {
+  [[ "${kind}" != native && -s "${state}/.phenomaton/toolkits.json" ]] || return 0
+  ext_dir="$(mktemp -d "${TMPDIR:-/tmp}/phenomaton-ext.XXXXXXXX")"
+  ext_dir="$(cd "${ext_dir}" && pwd -P)"
+  cleanup="${cleanup:-} ${ext_dir}"
+  trap stop_bridge EXIT
+  run_in 0 0 0 "${ext_dir}:/opt/phenomaton-ext" -- phenomaton-session extension >/dev/null
+  ext_mount=("${ext_dir}:/opt/phenomaton-ext:ro")
+}
+if [[ -f "${creds}" ]]; then
+  mode="$(stat -f '%Lp' "${creds}" 2>/dev/null || stat -c '%a' "${creds}")"
+  [[ "${mode}" == 600 || "${mode}" == 400 ]] || die "${creds} is readable by others (mode ${mode}); chmod 600 it"
+fi
+
+# run_in <tty:0|1> <publish:0|1> <ro-control:0|1> <extra mounts...> -- <command...>
+# Everything the container gets is decided here, in one place.
+# host_dns: the name servers to give a Podman container on macOS, one per line; nothing elsewhere.
+# Only plain IPv4 addresses that are not this machine itself are passed on.
+host_dns() {
+  [[ "$(uname -s)" == Darwin && "${PHENOMATON_DNS:-}" != off ]] || return 0
+  local found
+  if [[ -n "${PHENOMATON_DNS:-}" ]]; then found="${PHENOMATON_DNS}"
+  else found="$(scutil --dns 2>/dev/null | awk '/nameserver\[[0-9]+\]/ {print $3}')"; fi
+  local ns n=0 seen=" "
+  for ns in ${found}; do
+    [[ "${ns}" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]] || continue
+    [[ "${ns}" == 127.* || "${ns}" == 0.* || "${seen}" == *" ${ns} "* ]] && continue
+    seen+="${ns} "; echo "${ns}"; n=$((n + 1)); [[ ${n} -ge 2 ]] && break
+  done
+  [[ ${n} -gt 0 ]] && echo 192.168.127.1          # Podman's own, as the last resort
+  return 0
+}
+
+run_in() {
+  local tty="$1" publish="$2" lock="$3"; shift 3
+  local -a mounts=() cmd=() argv=()
+  while [[ $# -gt 0 && "$1" != "--" ]]; do mounts+=("$1"); shift; done
+  shift; cmd=("$@")
+  mounts+=("${state}:/home/phenomaton" "${project}:${work}")
+  if [[ "${lock}" == 1 ]]; then
+    # The loadouts (what the agents may be granted) and the session's limits
+    # are read-only while agents run.
+    mounts+=("${project}/.toolbase/loadouts:${work}/.toolbase/loadouts:ro"
+             "${project}/.hylo/config.yaml:${work}/.hylo/config.yaml:ro")
+  fi
+  if [[ -n "${bridge_run}" ]]; then
+    mounts+=("${bridge_run}:/opt/phenomaton-bridge:ro")
+    [[ -n "${bridge_fr}" ]] && mounts+=("${bridge_fr}:${bridge_fr}:ro")
+    [[ -n "${bridge_px}" ]] && mounts+=("${bridge_px}:${bridge_px}:ro")
+  fi
+  local pm
+  for pm in ${program_mounts[@]+"${program_mounts[@]}"}; do mounts+=("${pm}"); done
+  if [[ "${kind}" == native ]]; then
+    # No container: the session script runs here. It refuses anything but its
+    # own commands, and the engines' sandboxes do the confining (session.py).
+    [[ "${cmd[0]}" == phenomaton-session ]] || die "that command needs the container; run it without --native"
+    argv=(env "PATH=${pybin}:${PATH}" PHENOMATON_NATIVE=1 "PHENOMATON_WORK=${project}"
+          ${PHENOMATON_IMPORT:+"PHENOMATON_IMPORT=${PHENOMATON_IMPORT}"}
+          "PHENOMATON_KIT=${PHENOMATON_KIT:-$(dirname "${here}")}" "PHENOMATON_ENGINES=${here}/engines"
+          PHENOMATON_BIND=127.0.0.1 "PHENOMATON_PORT=${port}" "PHENOMATON_AUTO_APPROVE=${auto_approve:-0}"
+          "${py}" "${here}/session.py")
+    if [[ "${PHENOMATON_DRY_RUN:-0}" == 1 ]]; then printf '%q ' "${argv[@]}" "${cmd[@]:1}"; echo; return 0; fi
+    "${argv[@]}" "${cmd[@]:1}"
+    return
+  fi
+  # The user's settings (README, "Your settings"): the notes' author file and
+  # the figure style. The container's home is the state directory, so each is
+  # mounted read-only where the toolkit looks for it.
+  local cfg="${XDG_CONFIG_HOME:-$HOME/.config}/phenomaton" authors="${PHENOMATON_AUTHORS:-}" style="${PHENOMATON_STYLE:-}" f
+  if [[ -z "${authors}" ]]; then
+    for f in authors.yaml authors.yml authors.json AUTHORS.yaml AUTHORS.yml AUTHORS.json; do
+      [[ -f "${cfg}/${f}" ]] && { authors="${cfg}/${f}"; break; }
+    done
+  fi
+  [[ -z "${style}" && -f "${cfg}/figures.mplstyle" ]] && style="${cfg}/figures.mplstyle"
+  if [[ -n "${authors}" ]]; then
+    [[ -f "${authors}" ]] || die "the author file ${authors} does not exist"
+    case "${authors}" in *.json|*.JSON) f=authors.json ;; *) f=authors.yaml ;; esac
+    mkdir -p "${state}/.config/phenomaton"
+    mounts+=("${authors}:/home/phenomaton/.config/phenomaton/${f}:ro")
+  fi
+  if [[ -n "${style}" ]]; then
+    [[ -f "${style}" ]] || die "the figure style ${style} does not exist"
+    mkdir -p "${state}/.config/phenomaton"
+    mounts+=("${style}:/home/phenomaton/.config/phenomaton/figures.mplstyle:ro")
+  fi
+  local IFS=,
+  for b in ${PHENOMATON_BINDS:-}; do [[ -n "${b}" ]] && mounts+=("${b}"); done
+  unset IFS
+
+  if [[ "${kind}" == oci ]]; then
+    argv=("${runtime}" run --rm --init -i
+          --cap-drop=ALL --security-opt=no-new-privileges
+          --pids-limit "${PHENOMATON_PIDS:-4096}"
+          --tmpfs /tmp:rw,exec,nosuid,size=4g
+          -e HOME=/home/phenomaton -e PHENOMATON_BIND=0.0.0.0 -e "PHENOMATON_PORT=${port}"
+          -e "PHENOMATON_AUTO_APPROVE=${auto_approve:-0}" -e "PHENOMATON_WORK=${work}" -w "${work}")
+    [[ -n "${bridge_run}" ]] && argv+=(-e PHENOMATON_WOLFRAM=host -e "PHENOMATON_WOLFRAM_FEYNRULES=${bridge_fr}"
+                                     -e "PHENOMATON_WOLFRAM_FEYNCALC=${bridge_base:+image}"
+                                     -e "PHENOMATON_WOLFRAM_PACKAGEX=${bridge_px}")
+    [[ -n "${programs}" ]] && argv+=(-e "PHENOMATON_PROGRAMS=${programs}")
+    [[ "${tty}" == 1 && -t 0 ]] && argv+=(-t)
+    [[ -n "${PHENOMATON_MEMORY:-}" ]] && argv+=(--memory "${PHENOMATON_MEMORY}")
+    [[ -n "${PHENOMATON_CPUS:-}" ]] && argv+=(--cpus "${PHENOMATON_CPUS}")
+    # The image is read-only: only the project, the state directory and
+    # /tmp can be written (PHENOMATON_READONLY=0 lifts it, for debugging).
+    [[ "${PHENOMATON_READONLY:-1}" == 1 ]] && argv+=(--read-only)
+    if [[ "${runtime}" == podman ]]; then argv+=(--userns=keep-id)
+      # Podman on a Mac gives a container its machine's built-in name server, which answers slowly (each
+      # new name took four seconds here) and which Codex's sign-in cannot use at all. Give the container
+      # this Mac's own name servers first, and Podman's after them in case those cannot be reached from
+      # the machine (PHENOMATON_DNS=off leaves Podman's alone; PHENOMATON_DNS="a b" names them).
+      local ns
+      for ns in $(host_dns); do argv+=(--dns "${ns}"); done
+    else argv+=(--user "$(id -u):$(id -g)"); fi
+    # Published on this machine's loopback only, never on its network.
+    [[ "${publish}" == 1 ]] && argv+=(-p "127.0.0.1:${port}:${port}")
+    [[ -f "${creds}" ]] && argv+=(--env-file "${creds}")
+    for m in "${mounts[@]}"; do argv+=(-v "${m}"); done
+    argv+=("${image}")
+  else
+    # --containall: no host home, /tmp, environment, or shared PID and IPC
+    # namespaces. The network is the host's (Apptainer cannot publish a
+    # port), so the UI binds this node's loopback and its token is the gate.
+    # --workdir backs /tmp with scratch on this node: Apptainer's own /tmp
+    # under --containall is a small in-memory one, too small to compile in,
+    # and the state directory may be on a network filesystem (slow, and some
+    # cannot hold the named pipes a parallel make uses).
+    if [[ -z "${scratch:-}" ]]; then
+      scratch="$(mktemp -d "${PHENOMATON_TMP:-${TMPDIR:-/tmp}}/phenomaton.XXXXXXXX")"
+      trap 'rm -rf "${scratch}" ${cleanup:-}' EXIT
+    fi
+    argv=("${runtime}" run --containall --no-privs --workdir "${scratch}"
+          --home "${state}:/home/phenomaton" --pwd "${work}"
+          --env "PHENOMATON_BIND=127.0.0.1" --env "PHENOMATON_PORT=${port}"
+          --env "PHENOMATON_AUTO_APPROVE=${auto_approve:-0}")
+    [[ -n "${programs}" ]] && argv+=(--env "PHENOMATON_PROGRAMS=${programs}")
+    [[ -f "${creds}" ]] && argv+=(--env-file "${creds}")
+    local joined="" m
+    for m in "${mounts[@]}"; do
+      [[ "${m}" == "${state}:/home/phenomaton" ]] && continue
+      joined+="${joined:+,}${m}"
+    done
+    argv+=(--bind "${joined}" "${image}")
+  fi
+  if [[ "${PHENOMATON_DRY_RUN:-0}" == 1 ]]; then          # show exactly what would run
+    printf '%q ' "${argv[@]}" "${cmd[@]}"; echo; return 0
+  fi
+  "${argv[@]}" "${cmd[@]}"
+}
+
+announce() {
+  cat >&2 <<EOF
+phenomaton: starting on port ${port}. The address, with its access token, is printed below.
+  On this machine: open it in a browser.
+  On a remote host: first run   ssh -N -L ${port}:127.0.0.1:${port} $(hostname -f 2>/dev/null || hostname)
+                    on your laptop, then open the address there.
+  The token is the only thing that protects the session on a shared node; do not post the address.
+EOF
+}
+
+# check_versions NAME=VERSION...: refuse a version the image does not hold, before a container is
+# started. The image says what it holds in a label written when it was built
+# (org.phenomaton.toolkits: "heptapod=3.14.23,3.14.22;phenomaton=0.12.0", each default first).
+# An image without the label, a .sif and --native are checked by the session script instead,
+# which checks every case again before it starts anything.
+check_versions() {
+  local item kit version held="" entry found
+  [[ $# -gt 0 ]] || return 0
+  for item in "$@"; do
+    [[ "${item}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}=[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$ ]] \
+      || die "--toolkit-version takes NAME=VERSION, not ${item}"
+  done
+  [[ "${kind}" == oci ]] || return 0
+  held="$("${runtime}" image inspect --format '{{ index .Config.Labels "org.phenomaton.toolkits" }}' "${image}" 2>/dev/null || true)"
+  [[ "${held}" =~ ^[A-Za-z0-9_.,=\;-]+$ ]] || return 0
+  for item in "$@"; do
+    kit="${item%%=*}" version="${item#*=}" found=""
+    local IFS=';'
+    for entry in ${held}; do
+      [[ "${entry%%=*}" == "${kit}" ]] && found="${entry#*=}"
+    done
+    unset IFS
+    [[ -n "${found}" ]] || die "${image} holds no toolkit named ${kit} (it holds: ${held//;/; })"
+    [[ "${version}" == default || ",${found}," == *",${version},"* ]] \
+      || die "${kit} ${version} is not held by ${image} (held: ${found//,/, })"
+  done
+}
+
+command="${1:-}"; [[ $# -gt 0 ]] && shift
+case "${command}" in
+  up)
+    # The hub: every session of this project behind one page, with the setup
+    # checks, the presets and the tool picker.
+    auto_approve=0 versions=()
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --port) port="${2:?}"; shift 2 ;;
+        --auto-approve) auto_approve=1; shift ;;
+        --toolkit-version) versions+=("${2:?--toolkit-version needs NAME=VERSION}"); shift 2 ;;
+        *) die "up: unknown option $1 (the session's choices are made on the page; for one session without the page, use: phenomaton session)" ;;
+      esac
+    done
+    [[ "${port}" =~ ^[0-9]+$ ]] || die "bad port"
+    check_versions ${versions[@]+"${versions[@]}"}
+    hub_args=()
+    for v in ${versions[@]+"${versions[@]}"}; do hub_args+=(--toolkit-version "${v}"); done
+    # The desktop app names itself here. If it is killed rather than quit,
+    # nothing else would stop this launcher, its container and the helper: so
+    # when the app is gone, this launcher's process group (which the app made
+    # it the leader of) is told to stop, as the app's own quit does.
+    if [[ "${PHENOMATON_WATCH_PID:-}" =~ ^[0-9]+$ ]]; then
+      ( while kill -0 "${PHENOMATON_WATCH_PID}" 2>/dev/null && kill -0 $$ 2>/dev/null; do sleep 2; done
+        kill -0 $$ 2>/dev/null && kill -TERM 0 ) </dev/null >/dev/null 2>&1 &
+    fi
+    hub_extension
+    announce
+    start_bridge
+    run_in 1 1 0 ${ext_mount[@]+"${ext_mount[@]}"} -- phenomaton-session hub ${hub_args[@]+"${hub_args[@]}"}
+    ;;
+  session)
+    # One session without the hub, its choices given here: for a batch job,
+    # or a machine with no browser to reach it. The loadouts and the
+    # configuration are read-only while it runs.
+    args=() auto_approve=0 versions=()
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --toolkit-version) versions+=("${2:?--toolkit-version needs NAME=VERSION}"); args+=("$1" "$2"); shift 2 ;;
+        --mode|--agents|--engine|--loadout) args+=("$1" "${2:?$1 needs a value}"); shift 2 ;;
+        --port) port="${2:?}"; shift 2 ;;
+        --auto-approve) auto_approve=1; shift ;;
+        *) die "up: unknown option $1" ;;
+      esac
+    done
+    [[ "${port}" =~ ^[0-9]+$ ]] || die "bad port"
+    check_versions ${versions[@]+"${versions[@]}"}
+    mkdir -p "${project}/.toolbase/loadouts" "${project}/.hylo"
+    start_bridge
+    run_in 0 0 0 -- phenomaton-session provision ${args[@]+"${args[@]}"}
+    announce
+    run_in 1 1 1 -- phenomaton-session serve
+    ;;
+  doctor) start_bridge; run_in 0 0 0 -- phenomaton-session doctor ;;
+  check) run_in 0 0 0 -- phenomaton-check ;;
+  shell) start_bridge; run_in 1 0 0 -- /bin/bash ;;
+  sessions) run_in 0 0 0 -- phenomaton-session sessions ;;
+  login)
+    case "${1:-}" in
+      # Prints a link; sign in there and paste the code it gives back. The
+      # login is kept in the state directory, not in the environment.
+      claude) run_in 1 0 0 -- claude auth login ;;
+      codex) run_in 1 0 0 -- codex login --device-auth ;;
+      *) die "login claude [--token|--api-key] | codex [--from-host|--api-key] | status" ;;
+    esac ;;
+  export)
+    [[ $# -ge 1 ]] || die "export SESSION [--no-files]"
+    run_in 0 0 0 -- phenomaton-session export "$@" ;;
+  replay)
+    record="${1:?replay RECORD}"; shift
+    # A record from someone else is opened only in a container of its own:
+    # hylo's replay trusts paths written in the record.
+    [[ "${kind}" == native ]] && die "replay runs in the container; run it without --native"
+    [[ "${1:-}" == --port ]] && port="${2:?}"
+    [[ -e "${record}" ]] || die "${record} not found"
+    record="$(cd "$(dirname "${record}")" && pwd -P)/$(basename "${record}")"
+    # A record from someone else is untrusted: it is mounted read-only, into
+    # an empty project and an empty state directory (no logins, no keys), and
+    # replay accepts no writes.
+    project="$(mktemp -d)"; state="$(mktemp -d)"; creds=/nonexistent; work=/work
+    cleanup="${project} ${state}"
+    trap 'rm -rf ${cleanup} ${scratch:-}' EXIT
+    announce
+    run_in 1 1 0 "${record}:/record:ro" -- phenomaton-session replay
+    ;;
+  loadout)
+    action="${1:-}"; [[ $# -gt 0 ]] && shift
+    case "${action}" in
+      list) run_in 0 0 0 -- phenomaton-session loadout list ;;
+      export) run_in 0 0 0 -- phenomaton-session loadout export "${1:?loadout export NAME}" ;;
+      import)
+        file="${1:?loadout import FILE}"; shift
+        name="$(basename "${file}")"; name="${name%.yaml}"; name="${name%.loadout}"; extra=()
+        while [[ $# -gt 0 ]]; do
+          case "$1" in
+            --name) name="${2:?}"; shift 2 ;;
+            --replace) extra+=(--replace); shift ;;
+            *) die "loadout import: unknown option $1" ;;
+          esac
+        done
+        [[ -f "${file}" ]] || die "${file} not found"
+        file="$(cd "$(dirname "${file}")" && pwd -P)/$(basename "${file}")"
+        creds=/nonexistent                                  # importing needs no keys
+        if [[ "${kind}" == native ]]; then
+          PHENOMATON_IMPORT="${file}" run_in 0 0 0 -- phenomaton-session loadout import "${name}" ${extra[@]+"${extra[@]}"}
+        else
+          run_in 0 0 0 "${file}:/import:ro" -- phenomaton-session loadout import "${name}" ${extra[@]+"${extra[@]}"}
+        fi
+        ;;
+      *) die "loadout list | export NAME | import FILE [--name NAME] [--replace]" ;;
+    esac ;;
+  toolkit)
+    # A toolbase toolkit of your own, installed beside the image's. A toolkit is code: its tools
+    # run with the agents' reach. Adding one is done here, by you, from a path you give, and by
+    # nothing else: no loadout, record or session can add one.
+    action="${1:-}"; [[ $# -gt 0 ]] && shift
+    creds=/nonexistent                                      # none of this needs a key
+    case "${action}" in
+      list) run_in 0 0 0 -- phenomaton-session toolkit list ;;
+      remove) run_in 0 0 0 -- phenomaton-session toolkit remove "${1:?toolkit remove NAME[@VERSION]}" ;;
+      add)
+        src="${1:?toolkit add TARBALL-OR-DIRECTORY}"
+        [[ $# -eq 1 ]] || die "toolkit add takes one tarball or directory"
+        [[ -e "${src}" ]] || die "${src} not found"
+        if [[ -d "${src}" ]]; then src="$(cd "${src}" && pwd -P)"
+        else
+          case "${src}" in *.tar.gz|*.tgz) ;; *) die "${src} is not a directory or a .tar.gz (pack a toolkit with: tb export)" ;; esac
+          src="$(cd "$(dirname "${src}")" && pwd -P)/$(basename "${src}")"
+        fi
+        [[ "${src}" != *[:,]* ]] || die "the path of the toolkit has a : or , in it, which a mount cannot carry"
+        name="$(basename "${src}")"
+        if [[ "${kind}" == native ]]; then
+          PHENOMATON_IMPORT="${src}" run_in 0 0 0 -- phenomaton-session toolkit add --source-name "${name}"
+        else
+          run_in 0 0 0 "${src}:/import:ro" -- phenomaton-session toolkit add --source-name "${name}"
+        fi
+        ;;
+      *) die "toolkit list | add TARBALL-OR-DIRECTORY | remove NAME[@VERSION]" ;;
+    esac ;;
+  *) die "unknown command ${command} (try: phenomaton help)" ;;
+esac

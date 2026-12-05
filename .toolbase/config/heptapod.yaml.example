@@ -1,0 +1,5 @@
+# Copy to heptapod.yaml (git-ignored), or set the paths with tb config set.
+schema_version: 1
+wolframscript_path: /Applications/Wolfram.app/Contents/MacOS/wolframscript
+mg5_path: /path/to/MG5_aMC_v3.x.y
+feynrules_path: /path/to/FeynRules_v2.3.49

@@ -1,0 +1,101 @@
+/* phenomaton on hylo's hub: black and white. Loaded after hylo's stylesheet, so
+   these replace its colour variables; the names are hylo's (its accent is "green"). */
+:root {
+  --bg: #0a0a0a;
+  --bg-2: #111111;
+  --bg-3: #1b1b1b;
+  --fg: #e8e8e8;
+  --dim: #8c8c8c;
+  --faint: #333333;
+  --green: #ffffff;
+  --green-mid: #d6d6d6;
+  --green-soft: #ffffff24;
+  --header: #000000;
+  --border: #ffffff;
+  --border-quiet: #5c5c5c;
+}
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-2: #f5f5f5;
+  --bg-3: #ebebeb;
+  --fg: #111111;
+  --dim: #666666;
+  --faint: #cfcfcf;
+  --green: #000000;
+  --green-mid: #2b2b2b;
+  --green-soft: #00000018;
+  --header: #ffffff;
+  --border: #000000;
+  --border-quiet: #9a9a9a;
+}
+/* The top bar follows the theme: black with white text and accents in the
+   dark theme, white with black in the light one. */
+#topbar { background: var(--header); border-bottom: 1px solid var(--faint); --fg: #ffffff; --dim: #b8b8b8; }
+#topbar .brand { color: #ffffff; letter-spacing: 0.5px; }
+:root[data-theme="light"] #topbar { --fg: #000000; --dim: #5a5a5a; }
+:root[data-theme="light"] #topbar .brand { color: #000000; }
+
+/* fonts */
+/* Red Hat Mono for the top bar's name and tabs; JetBrains Mono for everything
+   else. The files travel with the extension: nothing is fetched. */
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Red Hat Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/red-hat-mono-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/jetbrains-mono-greek-400-normal.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/jetbrains-mono-greek-500-normal.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/jetbrains-mono-greek-700-normal.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+:root {
+  /* The conversation, the agents, the forms and all code and data stay in
+     JetBrains Mono, shipped here so it is the same on every machine. Only the
+     top bar's name and tabs are set in Red Hat Mono, the name in bold. */
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-bar: "Red Hat Mono", "JetBrains Mono", Menlo, monospace;
+  --fs-bar: 14px;
+}
+#topbar .brand { font-weight: 700; letter-spacing: 0; gap: 8px; }
+
+/* The top bar, through hylo's own settings: the mark before the name (the
+   manifest names mark.svg), tabs a step smaller than the name, the drawn
+   theme switch, and every item on one centre line. Red Hat Mono sits lower
+   in its line than JetBrains Mono, hence the upward nudges. */
+:root {
+  --fs-tab: 12.5px;
+  --mark-w: 27px; --mark-h: 24px;
+  --switch-size: 15px; --switch-line: 1.5px;
+  --bar-name-dy: -2px; --bar-tab-dy: -1px; --bar-text-dy: 0px; --bar-small-dy: -1px;
+}
+#topbar { --switch-color: var(--fg); }
+
+/* The trace view (tooltrace's viewer): messages between agents in amber, as in
+   tooltrace's own look, so they stand apart from the white hierarchy and text. */
+:root { --msg: var(--amber); }
+
+/* A passed setup check is green: a status colour, like the amber and red
+   beside it, and the one place the black-and-white scheme uses it. */
+:root { --ok: #3fb950; }
+:root[data-theme="light"] { --ok: #1a7f37; }

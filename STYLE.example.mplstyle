@@ -1,0 +1,46 @@
+# Your figure style. Copy this file to ~/.config/phenomaton/figures.mplstyle
+# (or point PHENOMATON_STYLE at a copy elsewhere) and uncomment what you want
+# to change. It is a matplotlib style file, applied on top of Phenomaton's
+# house style, so anything left out stays as it is; without the file the
+# figures are the house style's. Any matplotlib rcParam is allowed:
+# https://matplotlib.org/stable/users/explain/customizing.html
+#
+# The house style, for reference (phenomaton/note_assets/pheno.mplstyle):
+#
+#   # Phenomaton figure style: matplotlib's default font for text and for $...$ (TeX parsed by mathtext and set in
+#   # the same font), no LaTeX install needed. Use through phenomaton.figures.use().
+#   # Sizes are for the figure included at its own width (6 in is the note's text width): text stays at
+#   # 10-11 pt on the page. Draw at the size it is shown; never shrink a larger figure into the text.
+#   # Categorical order: blue, orange, green, purple, grey; text in ink colours, never series colours.
+#   axes.prop_cycle: cycler('color', ['2a78d6', 'eb6834', '1baf7a', '4a3aa7', '52514e'])
+#   font.size: 11
+#   axes.labelsize: 11
+#   xtick.labelsize: 10
+#   ytick.labelsize: 10
+#   mathtext.fontset: dejavusans
+#   axes.formatter.use_mathtext: True
+#   axes.edgecolor: 52514e
+#   axes.labelcolor: 0b0b0b
+#   xtick.color: 52514e
+#   ytick.color: 52514e
+#   xtick.direction: in
+#   ytick.direction: in
+#   xtick.top: True
+#   ytick.right: True
+#   xtick.minor.visible: True
+#   ytick.minor.visible: True
+#   axes.grid: False
+#   legend.frameon: False
+#   legend.fontsize: 10
+#   lines.linewidth: 1.8
+#   lines.markersize: 4
+#   savefig.bbox: tight
+#   savefig.dpi: 200
+#   figure.dpi: 150
+#   figure.figsize: 6.0, 3.7
+#
+# Examples:
+# font.family: serif
+# axes.prop_cycle: cycler('color', ['0C5DA5', 'FF2C00', '00B945', 'FF9500', '845B97'])
+# figure.figsize: 5.0, 3.6
+# lines.linewidth: 1.6

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phenomaton</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="dot"></span><span class="brand">phenomaton</span>
+    <span class="spacer"></span>
+    <span id="update" class="update" aria-live="polite"></span>
+    <a id="report" class="report" target="_blank" rel="noopener noreferrer">Report a problem</a>
+    <span id="version" class="version"></span>
+  </header>
+  <main>
+    <section class="pane">
+      <h1>Start</h1>
+
+      <div class="row">
+        <div class="label" id="mode-label">Run on</div>
+        <div class="seg" role="radiogroup" aria-labelledby="mode-label" id="mode">
+          <button type="button" role="radio" data-mode="container" class="active" aria-checked="true">Container</button>
+          <button type="button" role="radio" data-mode="native" aria-checked="false">This machine</button>
+          <button type="button" role="radio" data-mode="remote" aria-checked="false" disabled title="Not built yet">Remote host</button>
+        </div>
+        <div class="desc" id="mode-desc"></div>
+      </div>
+
+      <div class="row">
+        <label class="label" for="project">Project folder</label>
+        <div class="path">
+          <input id="project" type="text" spellcheck="false" autocomplete="off">
+          <button type="button" id="choose">Choose</button>
+        </div>
+        <div class="desc">Where sessions are kept.</div>
+      </div>
+
+      <div class="row">
+        <div class="label" id="updates-label">Updates</div>
+        <div class="ctl">
+          <div class="seg" role="radiogroup" aria-labelledby="updates-label" id="updates">
+            <button type="button" role="radio" data-auto="true" aria-checked="false">Automatic</button>
+            <button type="button" role="radio" data-auto="false" aria-checked="false">Manual</button>
+          </div>
+          <button type="button" id="check-now">Check now</button>
+        </div>
+        <div class="desc" id="updates-desc" aria-live="polite"></div>
+      </div>
+
+      <ul id="checks" class="checks" aria-live="polite"></ul>
+      <div id="bar" class="bar" aria-hidden="true"><span></span></div>
+
+      <div class="foot">
+        <button type="button" id="start" class="primary" disabled>Start</button>
+        <button type="button" id="recheck">Check again</button>
+        <span id="status" class="desc" aria-live="polite"></span>
+      </div>
+      <div id="error" class="error" role="alert" hidden>
+        <pre id="error-text"></pre>
+        <div class="error-foot"><a id="error-report" class="report" target="_blank" rel="noopener noreferrer">Report a problem</a></div>
+      </div>
+    </section>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>
