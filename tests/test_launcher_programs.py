@@ -191,3 +191,13 @@ def test_the_page_lists_added_toolkits_from_a_copy_the_agents_cannot_write(tmp_p
     where = Path(written[0].split(":")[0])
     assert not str(where).startswith((str(host.project), str(host.tmp / "state")))   # on the host, outside what agents write
     assert not where.exists()                                                       # and gone when the launcher ends
+
+
+def test_with_podman_on_linux_the_user_is_named_as_well_as_kept(tmp_path):
+    """Podman on Linux keeps the image's own user (root) under --userns=keep-id alone, and the image then
+    refuses to start; on a Mac the ids inside are the Podman machine's, so none is named there."""
+    me = f"--user {os.getuid()}:{os.getgid()}"
+    _, runs = Host(tmp_path / "linux").run("doctor")
+    assert "--userns=keep-id" in runs[0] and me in runs[0]
+    _, runs = Host(tmp_path / "mac", system="Darwin").run("doctor")
+    assert "--userns=keep-id" in runs[0] and "--user " not in runs[0]

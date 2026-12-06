@@ -1,5 +1,12 @@
 # Changelog
 
+## phenomaton 0.13.7
+
+Fixed
+- Linux with Podman (seen on Pop!_OS 22.04 with 3.4.4 and Debian with 5.4.2): the backend did not start,
+  the image refusing to run as root. Podman kept the image's own user under `--userns=keep-id` alone; the
+  launcher now names the user as well.
+
 ## phenomaton 0.13.6
 
 With heptapod 3.15.0, taken from its public release.

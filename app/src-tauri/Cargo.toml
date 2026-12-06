@@ -1,6 +1,6 @@
 [package]
 name = "phenomaton-app"
-version = "0.13.6"
+version = "0.13.7"
 description = "The phenomaton desktop app"
 edition = "2021"
 license = "GPL-3.0-or-later"
