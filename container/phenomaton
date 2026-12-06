@@ -548,6 +548,9 @@ run_in() {
     # /tmp can be written (PHENOMATON_READONLY=0 lifts it, for debugging).
     [[ "${PHENOMATON_READONLY:-1}" == 1 ]] && argv+=(--read-only)
     if [[ "${runtime}" == podman ]]; then argv+=(--userns=keep-id)
+      # keep-id alone leaves the image's own user (root) on Linux (seen with Podman 3.4.4 and 5.4.2):
+      # name the user too. Not on a Mac, where the ids inside are the Podman machine's.
+      [[ "$(uname -s)" == Darwin ]] || argv+=(--user "$(id -u):$(id -g)")
       # Podman on a Mac gives a container its machine's built-in name server, which answers slowly (each
       # new name took four seconds here) and which Codex's sign-in cannot use at all. Give the container
       # this Mac's own name servers first, and Podman's after them in case those cannot be reached from
