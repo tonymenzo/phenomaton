@@ -30,4 +30,4 @@ toolkits:
       repo: tonymenzo/phenomaton
       tag: v0.13.7
       asset: phenomaton-0.13.7.tar.gz
-      sha256: f5884aa8e40531c5cda7dc77aa338da3588788cc1a4fee74340f1fa196e693d1
+      sha256: 6102fad1ced52eb86930634da45124bf569f5df4101c56297401a8c36af973d5
