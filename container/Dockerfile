@@ -50,28 +50,10 @@ RUN test -n "${CLAUDE_CODE_VERSION}" && test -n "${CODEX_VERSION}" \
  && rm -rf /root/.npm \
  && chmod -R a+rX,go-w /opt/node
 
-# ── harness: toolbase, hylo and tooltrace in a venv apart from heptapod's ───
-# The toolkits' tools run on the image's own Python (/opt/conda); the harness
-# must not share its packages, exactly as toolbase keeps them apart on a host.
-# toolbase is its release on PyPI (TOOLBASE_SPEC is toolbase==<version>), or
-# a staged checkout when build.sh is given TOOLBASE_REF.
-ARG TOOLBASE_SPEC
-COPY src /opt/phenomaton/src
-RUN test -n "${TOOLBASE_SPEC}" \
- && python -m venv /opt/phenomaton/venv \
- && /opt/phenomaton/venv/bin/pip install --no-cache-dir \
-      "${TOOLBASE_SPEC}" \
-      "/opt/phenomaton/src/hylo[claude_agent,toolbase,env]" \
-      /opt/phenomaton/src/tooltrace \
- && rm -rf /opt/phenomaton/src \
- && chmod -R a+rX,go-w /opt/phenomaton/venv \
- && for cmd in tb hylo tooltrace; do \
-      test -x "/opt/phenomaton/venv/bin/${cmd}" \
-        && ln -s "/opt/phenomaton/venv/bin/${cmd}" "/usr/local/bin/${cmd}" || exit 1; \
-    done \
- && for cmd in node claude codex; do \
-      test -x "/opt/node/bin/${cmd}" && ln -s "/opt/node/bin/${cmd}" "/usr/local/bin/${cmd}" || exit 1; \
-    done
+# The steps below are in the order of how seldom they change: the programs and
+# tools first, then the harness, then the toolkits and this release's own
+# files. A build reuses every layer up to the first one whose inputs changed
+# (build.sh, BUILD_CACHE_FROM), so an update fetches only what comes after it.
 
 # ── FeynRules (GPL-3.0), from its release archive, checked by build.sh ───────
 # Used as it is where the image has a Mathematica (the Wolfram flavor, or one
@@ -116,6 +98,46 @@ RUN apt-get update \
 RUN printf 'export PATH="%s"\n' "${PATH}" > /etc/profile.d/phenomaton.sh \
  && chmod 0644 /etc/profile.d/phenomaton.sh \
  && bash -lc 'test "$(command -v python3)" = /opt/conda/bin/python3 && python3 -c "import numpy, scipy, sympy, matplotlib"'
+
+# ── harness: toolbase, hylo and tooltrace in a venv apart from heptapod's ───
+# The toolkits' tools run on the image's own Python (/opt/conda); the harness
+# must not share its packages, exactly as toolbase keeps them apart on a host.
+# toolbase is its release on PyPI (TOOLBASE_SPEC is toolbase==<version>), or
+# a staged checkout when build.sh is given TOOLBASE_REF.
+#
+# In two layers. The first holds what the harness depends on (build.sh lists
+# it in harness-requirements.txt, from hylo's and tooltrace's own metadata):
+# some 240 MB that a release seldom changes, so an update does not fetch it
+# again. The second installs hylo and tooltrace themselves over it, a few MB
+# that most releases change. The second step is the whole install, as it was:
+# if the list missed something, pip adds it there and nothing is wrong.
+COPY harness-requirements.txt /tmp/harness-requirements.txt
+RUN python -m venv /opt/phenomaton/venv \
+ && if [ -s /tmp/harness-requirements.txt ]; then \
+      /opt/phenomaton/venv/bin/pip install --no-cache-dir -r /tmp/harness-requirements.txt; \
+    fi \
+ && rm /tmp/harness-requirements.txt \
+ && chmod -R a+rX,go-w /opt/phenomaton/venv
+ARG TOOLBASE_SPEC
+COPY src /opt/phenomaton/src
+# (Permissions only on what this step wrote: a chmod over the whole venv would
+# store the layer above a second time.)
+RUN test -n "${TOOLBASE_SPEC}" \
+ && touch /tmp/before \
+ && /opt/phenomaton/venv/bin/pip install --no-cache-dir \
+      "${TOOLBASE_SPEC}" \
+      "/opt/phenomaton/src/hylo[claude_agent,toolbase,env]" \
+      /opt/phenomaton/src/tooltrace \
+ && rm -rf /opt/phenomaton/src \
+ && find /opt/phenomaton/venv -newer /tmp/before -exec chmod a+rX,go-w {} + \
+ && rm /tmp/before \
+ && for cmd in tb hylo tooltrace; do \
+      test -x "/opt/phenomaton/venv/bin/${cmd}" \
+        && ln -s "/opt/phenomaton/venv/bin/${cmd}" "/usr/local/bin/${cmd}" || exit 1; \
+    done \
+ && for cmd in node claude codex; do \
+      test -x "/opt/node/bin/${cmd}" && ln -s "/opt/node/bin/${cmd}" "/usr/local/bin/${cmd}" || exit 1; \
+    done
 
 # ── toolkits: files only; installed into the user's state at first run ──────
 COPY --from=toolkits /opt/phenomaton/toolkits /opt/phenomaton/toolkits

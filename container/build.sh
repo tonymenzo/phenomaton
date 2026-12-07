@@ -18,7 +18,12 @@
 #   RUNTIME                 podman | docker            (first found)
 #   IMAGE                   phenomaton:<the lock's default phenomaton version>
 #   FLAVOR                  full | core                (heptapod's image flavour)
-#   BASE_IMAGE              an existing heptapod environment image; skips building one
+#   BASE_IMAGE              an existing heptapod environment image; skips building one.
+#                           "toolkit" is the image the default heptapod's toolkit.yaml offers
+#                           (environment.container.image): the one its release published.
+#   BUILD_CACHE_FROM        with docker: an image whose layers this build may reuse (the last
+#                           release). Layers whose inputs did not change are then the very same
+#                           layers, so whoever updates does not fetch them again.
 #   TOOLKITS_LOCK           the lock to build from     (container/toolkits.lock)
 #   TOOLKIT_TARBALLS        directories (colon separated) searched for <toolkit>-<version>.tar.gz
 #                           before any download, to build before an asset is uploaded; the
@@ -157,6 +162,40 @@ pinned_archive "FeynArts ${FEYNARTS_VERSION}" "${FEYNARTS_TARBALL:-${repo}/build
 cp "${here}/fapatch.py" "${stage}/fapatch.py"
 tt_commit="$(archive "${TOOLTRACE_REPO}" "${TOOLTRACE_REF}" "${stage}/src/tooltrace" .)"
 
+# BASE_IMAGE=toolkit: the image heptapod's own manifest names for this version.
+if [[ "${BASE_IMAGE:-}" == toolkit ]]; then
+  BASE_IMAGE="$("${PYTHON}" -c 'import sys, yaml
+env = (yaml.safe_load(open(sys.argv[1])) or {}).get("environment") or {}
+print(((env.get("container") or {}).get("image")) or "")' "${stage}/scan/heptapod/${hept_version}/toolkit.yaml")"
+  [[ "${BASE_IMAGE}" =~ ^[a-z0-9][a-z0-9./_-]*:[A-Za-z0-9._-]+$ ]] \
+    || { echo "build.sh: heptapod ${hept_version} names no image (environment.container.image in its toolkit.yaml)" >&2; exit 1; }
+  [[ "${FLAVOR}" == full ]] || BASE_IMAGE="${BASE_IMAGE}-${FLAVOR}"
+  echo "build.sh: base image ${BASE_IMAGE}, from heptapod ${hept_version}'s toolkit.yaml"
+fi
+
+# What the harness depends on, for a layer of its own (Dockerfile): the requirements hylo and
+# tooltrace declare, with the extras the image installs, and toolbase's release. Sorted, and without
+# their own versions, so the file changes only when a dependency does. Where it cannot be worked
+# out the file is empty and the install is done in one step, as it always was.
+"${PYTHON}" - "${stage}/src" "${toolbase_spec}" > "${stage}/harness-requirements.txt" <<'PY' || : > "${stage}/harness-requirements.txt"
+import re, sys
+import tomllib
+from pathlib import Path
+
+src, toolbase = Path(sys.argv[1]), sys.argv[2]
+wanted = set()
+for kit, extras in (("hylo", ("claude_agent", "toolbase", "env")), ("tooltrace", ())):
+    project = tomllib.loads((src / kit / "pyproject.toml").read_text())["project"]
+    wanted.update(project.get("dependencies") or [])
+    for extra in extras:
+        wanted.update((project.get("optional-dependencies") or {}).get(extra) or [])
+own = re.compile(r"^(hylo|tooltrace|toolbase)\b", re.I)
+lines = sorted(r.strip() for r in wanted if r.strip() and not own.match(r.strip()))
+if re.fullmatch(r"toolbase==[0-9][0-9A-Za-z.]*", toolbase):
+    lines.append(toolbase)
+print("\n".join(lines))
+PY
+
 # heptapod's environment image, when one is built here: the recipe from heptapod's container
 # branch, the Python requirements from the default heptapod's own tarball.
 envc_commit=""
@@ -191,6 +230,7 @@ json.dump({
     **json.loads(sys.argv[2]),
     "sources": {
         "recipe": "${recipe_commit}", "heptapod_container": "${envc_commit}" or None,
+        "base_image": "${BASE_IMAGE:-}" or None,
         "toolbase": "${tb_source}", "hylo": "${hylo_commit}", "tooltrace": "${tt_commit}",
     },
     "engines": {"claude-code": "${CLAUDE_CODE_VERSION}", "codex": "${CODEX_VERSION}"},
@@ -236,7 +276,15 @@ if [[ "${wolfram}" == 1 ]]; then
     --build-arg "HEPTAPOD_IMAGE=${base}" -t "${base}-wolfram" "${stage}/env"
   base="${base}-wolfram"
 fi
-"${RUNTIME}" build -f "${stage}/Dockerfile" \
+# Reusing the last release's layers (docker's BuildKit; the cache it reads is the one the image
+# itself carries, which BUILDKIT_INLINE_CACHE writes into this one for the next release).
+cache=()
+if [[ "${RUNTIME}" == docker && -n "${BUILD_CACHE_FROM:-}" ]]; then
+  cache=(--cache-from "${BUILD_CACHE_FROM}" --build-arg BUILDKIT_INLINE_CACHE=1)
+elif [[ "${RUNTIME}" == docker ]]; then
+  cache=(--build-arg BUILDKIT_INLINE_CACHE=1)
+fi
+"${RUNTIME}" build -f "${stage}/Dockerfile" ${cache[@]+"${cache[@]}"} \
   --build-arg "BASE_IMAGE=${base}" --build-arg "IMAGE_NAME=${IMAGE}" --build-arg "TOOLBASE_SPEC=${toolbase_spec}" \
   --build-arg "CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION}" --build-arg "CODEX_VERSION=${CODEX_VERSION}" \
   --label "org.phenomaton.toolkits=${toolkits_label}" \

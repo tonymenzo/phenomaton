@@ -28,7 +28,7 @@ The launcher's commands are listed by `phenomaton help`. Beyond the ones below: 
 
 ```sh
 container/build.sh                       # podman or docker; add --sif for Apptainer
-export PHENOMATON_IMAGE=phenomaton:0.13.12    # or /path/to/phenomaton-0.13.2.sif
+export PHENOMATON_IMAGE=phenomaton:0.13.13    # or /path/to/phenomaton-0.13.2.sif
 mkdir ~/hbb-study && cd ~/hbb-study
 phenomaton check                         # the image's promises, no model call
 phenomaton doctor                        # this machine: keys, Mathematica, network
@@ -109,6 +109,8 @@ scripts/pack_release.sh v0.12.0                  # build/phenomaton-0.12.0.tar.g
 scripts/pack_toolkit.py --repo ../heptapod --ref v3.15.1      # build/heptapod-3.15.1.tar.gz
 TOOLKIT_TARBALLS=build BASE_IMAGE=heptapod-env:3.14.23-full container/build.sh
 ```
+
+`BASE_IMAGE=toolkit` builds on the image the default heptapod's own `toolkit.yaml` offers (`environment.container.image`), which is what a release does: the environment's layers are then the published ones, the same from one release of Phenomaton to the next. With docker, `BUILD_CACHE_FROM=<the last release's image>` reuses each layer whose inputs did not change, so an update fetches only the layers after the first one that did. The recipe is in that order: programs and tools, the harness's dependencies (`harness-requirements.txt`, which `build.sh` writes from hylo's and tooltrace's metadata), hylo and tooltrace themselves, then the toolkits and the release's own files.
 
 `scripts/pack_toolkit.py` follows HEPTAPOD's recipe: the tag's tracked files (`git archive`, which honours a repository's `export-ignore` lines), packed by `tb export` (toolbase 0.18 on `PATH`, or `TB=<its path>`).
 It then rewrites the archive so that it depends on those files and nothing else: members sorted, no owner name, one fixed time, no time in the gzip header.
@@ -459,7 +461,7 @@ Still owed:
 
 ## Versions
 
-`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.12, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
+`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.13, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
 That recipe was brought to the current releases on 2026-11-30, each looked up at its source that day.
 
 | Program | Version | Note |
