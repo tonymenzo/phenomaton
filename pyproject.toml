@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phenomaton"
-version = "0.13.10"
+version = "0.13.11"
 description = "A phenomenologist in a coding agent: procedure skills, the constraint entry format and the note, on the HEPTAPOD tools"
 readme = "README.md"
 license = { text = "GPL-3.0-only" }

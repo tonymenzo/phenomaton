@@ -1,5 +1,15 @@
 # Changelog
 
+## phenomaton 0.13.11
+
+Changed
+- A new image installs only the toolkits that changed. Every release reinstalled all of them at its
+  first start (about a minute), HEPTAPOD included when only Phenomaton's own toolkit differed. A
+  toolkit version is now left as it is when its files, the image's program paths and its Python are
+  the ones it was installed with. The first start after this update still installs everything once,
+  since earlier versions kept no record. The start page says "new image: installing ..." for these,
+  and "first start" only in a new state directory.
+
 ## phenomaton 0.13.10
 
 Changed

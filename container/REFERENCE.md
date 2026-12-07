@@ -28,7 +28,7 @@ The launcher's commands are listed by `phenomaton help`. Beyond the ones below: 
 
 ```sh
 container/build.sh                       # podman or docker; add --sif for Apptainer
-export PHENOMATON_IMAGE=phenomaton:0.13.10    # or /path/to/phenomaton-0.13.2.sif
+export PHENOMATON_IMAGE=phenomaton:0.13.11    # or /path/to/phenomaton-0.13.2.sif
 mkdir ~/hbb-study && cd ~/hbb-study
 phenomaton check                         # the image's promises, no model call
 phenomaton doctor                        # this machine: keys, Mathematica, network
@@ -94,9 +94,9 @@ toolkits:
 7. It writes `image.json`: per toolkit every version held (the default first), the default, and each tarball's file name, sha256 and source. The versions are also put on the image as a label, `org.phenomaton.toolkits` (`heptapod=3.14.23,3.14.22;phenomaton=0.12.0`, each default first), which the launcher and the desktop application read with `image inspect`, without starting a container.
 
 The image build checks each tarball against `image.json` once more and unpacks it to `/opt/phenomaton/toolkits/<toolkit>/<version>`.
-At the first run in a state directory the entrypoint installs every version with `tb install <that directory> --container`, the default last.
+At the first run in a state directory the entrypoint installs every version with `tb install <that directory> --container`, the default last. At the first run of another image it installs only what changed: a version is left as it is when its tarball's sha256, the image's program paths (`/etc/toolbase/config.yaml`) and its Python are those it was installed with (kept in `.phenomaton/installs.json` in the state directory) and toolbase still holds it. toolbase's own record of such an install names the image it was made under; `image.json` says which image is running.
 The versions sit side by side in toolbase's cache (`~/.toolbase/cache/<toolkit>/<version>` in the state directory), and a loadout's `versions:` pin says which one serves.
-The install is repeated when `image.json` changes, so an image with another set of versions installs its own.
+This is looked at again whenever `image.json` changes, so an image with another set of versions installs its own.
 Nothing is downloaded at run time.
 
 The toolkits are unpacked at build time and installed at first run, rather than installed into the image, because toolbase keeps installs in the user's home, which here is the state directory: a directory of the user's own that does not exist when the image is built.
@@ -459,7 +459,7 @@ Still owed:
 
 ## Versions
 
-`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.10, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
+`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.11, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
 That recipe was brought to the current releases on 2026-11-30, each looked up at its source that day.
 
 | Program | Version | Note |
