@@ -1,7 +1,7 @@
 {
   "name": "phenomaton-app",
   "private": true,
-  "version": "0.13.13",
+  "version": "0.13.14",
   "description": "The phenomaton desktop app: a window around the hub that starts and stops the backend.",
   "scripts": {
     "dev": "tauri dev",
