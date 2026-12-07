@@ -3,12 +3,14 @@
     <source media="(prefers-color-scheme: dark)" srcset="logo/phenomaton-dark.svg">
     <img src="logo/phenomaton.svg" alt="" height="34" align="absmiddle">
   </picture>
-  &nbsp;Phenomaton
+  &nbsp;<strong>Phenomaton</strong>
 </h1>
 
-***Phenomaton*** is a general-purpose research assistant for particle phenomenology.
+***Phenomaton*** turns coding agents into particle phenomenologists.
 
-The idea is to build a provider-agnostic *scientific harness* around existing coding agents, conditioning them to reliably compose validated tools (built on existing HEP software and served via MCP) into phenomenological investigations, with enough structure to make established calculations predictable and enough freedom to develop approaches that haven't been prescribed. [HEPTAPOD](https://github.com/tonymenzo/heptapod) supplies the scientific toolkit, [ToolBase](https://github.com/alexr314/toolbase) serves tools and skills, and [Hylo](https://github.com/tonymenzo/hylo) provides the higher-order harness through which agents can dynamically acquire and grant tools/skills, spawn other agents, and coordinate their work. [ToolTrace](https://github.com/tonymenzo/tooltrace) records the agent interactions, tool calls, and computational artifacts.
+The system brings together high-energy physics tools (built on existing HEP software and served via MCP), domain-specific instructions (via skills), and agent orchestration to form a provider-agnostic *scientific harness*. These components condition agents to reliably compose validated tools into phenomenological investigations, with enough structure to make established calculations predictable and enough freedom to develop approaches that haven't been fully prescribed.
+
+[HEPTAPOD](https://github.com/tonymenzo/heptapod) supplies the scientific toolkit, [ToolBase](https://github.com/alexr314/toolbase) serves tools and skills, and [Hylo](https://github.com/tonymenzo/hylo) provides the higher-order harness through which agents can dynamically acquire and grant tools/skills, spawn other agents, and coordinate their work. [ToolTrace](https://github.com/tonymenzo/tooltrace) records the agent interactions, tool calls, and computational artifacts.
 
 ## Quickstart
 

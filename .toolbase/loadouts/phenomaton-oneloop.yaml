@@ -2,8 +2,8 @@
 # that needs loop-induced decays, indirect observables or running couplings.
 #   tb connect claude-code --loadout phenomaton-oneloop
 versions:
-  heptapod: 3.15.0
-  phenomaton: 0.13.7
+  heptapod: 3.15.1
+  phenomaton: 0.13.8
 toolkits:
   heptapod:
     bundles:

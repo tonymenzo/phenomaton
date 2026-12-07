@@ -4,7 +4,7 @@
     python scripts/compose_presets.py --check   # fail if any written file is out of date
 
 Each preset is hylo/blocks/base.yaml plus the organization's limits and root tools, with the system
-prompt (root.role_prompt) joined from the core (AGENTS.md between its core markers), the interaction
+prompt (root.role_prompt) joined from the harness block, the core (AGENTS.md between its core markers), the interaction
 block and the organization block. The root starts with the phenomaton toolkit only and grants itself
 the rest of its loadout, which is the ceiling (toolbase.loadout, authority loadout).
 """
@@ -51,7 +51,7 @@ def block(name):
 
 
 def prompt(interaction, organization):
-    return "\n".join([core().rstrip("\n"), "", block(f"interaction-{interaction}").rstrip("\n"), "",
+    return "\n".join([block("harness").rstrip("\n"), "", core().rstrip("\n"), "", block(f"interaction-{interaction}").rstrip("\n"), "",
                       block(f"organization-{organization}").rstrip("\n")]) + "\n"
 
 
