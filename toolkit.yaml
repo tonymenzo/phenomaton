@@ -1,5 +1,5 @@
 name: phenomaton
-version: 0.13.7
+version: 0.13.8
 description: A phenomenologist in a coding agent. Procedure skills for an assay of a model, from
   its Lagrangian to a verified UFO, its decay table, the constraints on it and the experiments that
   could see the rest, delivered as an assay directory with constraint entries, a sensitivity map and
@@ -22,9 +22,11 @@ config:
 bundles:
   # The note: its layout is fixed; building needs latexmk on PATH.
   writeup:
+    description: Check constraint entries and build the note.
     deps: [pyyaml>=6.0]
   # The figures notebook: executes note/figures.py with the house style.
   figures:
+    description: Execute the note's figures notebook.
     deps: [pyyaml>=6.0, numpy, scipy, matplotlib]
 
 tools:

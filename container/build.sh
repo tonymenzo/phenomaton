@@ -59,10 +59,10 @@ HEPTAPOD_REPO="${HEPTAPOD_REPO:-${research}/heptapod}"
 # The harness at the releases this version was built and checked with. heptapod's container
 # directory comes from its main as last fetched, since it is not part of a toolkit release.
 HEPTAPOD_CONTAINER_REF="${HEPTAPOD_CONTAINER_REF:-origin/main}"
-TOOLBASE_VERSION="${TOOLBASE_VERSION:-0.18.0}"
+TOOLBASE_VERSION="${TOOLBASE_VERSION:-0.18.1}"
 TOOLBASE_REPO="${TOOLBASE_REPO:-${research}/toolbase}"
 HYLO_REPO="${HYLO_REPO:-${research}/hylo}"
-HYLO_REF="${HYLO_REF:-v0.4.7}"
+HYLO_REF="${HYLO_REF:-v0.4.8}"
 TOOLTRACE_REPO="${TOOLTRACE_REPO:-${research}/tooltrace}"
 TOOLTRACE_REF="${TOOLTRACE_REF:-v0.3.0}"
 lock="${TOOLKITS_LOCK:-${here}/toolkits.lock}"

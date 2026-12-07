@@ -28,7 +28,7 @@ The launcher's commands are listed by `phenomaton help`. Beyond the ones below: 
 
 ```sh
 container/build.sh                       # podman or docker; add --sif for Apptainer
-export PHENOMATON_IMAGE=phenomaton:0.13.7    # or /path/to/phenomaton-0.13.2.sif
+export PHENOMATON_IMAGE=phenomaton:0.13.8    # or /path/to/phenomaton-0.13.2.sif
 mkdir ~/hbb-study && cd ~/hbb-study
 phenomaton check                         # the image's promises, no model call
 phenomaton doctor                        # this machine: keys, Mathematica, network
@@ -106,7 +106,7 @@ They are installed from the unpacked directory and not from the tarball because 
 
 ```sh
 scripts/pack_release.sh v0.12.0                  # build/phenomaton-0.12.0.tar.gz and build/phenomaton.tar.gz
-scripts/pack_toolkit.py --repo ../heptapod --ref v3.15.0      # build/heptapod-3.15.0.tar.gz
+scripts/pack_toolkit.py --repo ../heptapod --ref v3.15.1      # build/heptapod-3.15.1.tar.gz
 TOOLKIT_TARBALLS=build BASE_IMAGE=heptapod-env:3.14.23-full container/build.sh
 ```
 
@@ -458,7 +458,7 @@ Still owed:
 
 ## Versions
 
-`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.0 with phenomaton 0.13.7, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
+`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.8, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
 That recipe was brought to the current releases on 2026-11-30, each looked up at its source that day.
 
 | Program | Version | Note |

@@ -1,5 +1,16 @@
 # Changelog
 
+## phenomaton 0.13.8
+
+Changed
+- Every session's system prompt opens by saying the agent works in a scientific harness: look in the
+  bundles it holds for a validated tool before working by hand, use its own reasoning and scripts as
+  needed, keep results traceable, and cite sources (`hylo/blocks/harness.md`).
+- The lead is shown the tool bundles it holds, one line each, from the start of a session (hylo 0.4.8,
+  with the bundle descriptions of heptapod 3.15.1). Before, it learned a bundle existed only by calling
+  `ToolCatalog` or reading the tools skill.
+- heptapod 3.15.1, hylo 0.4.8, toolbase 0.18.1. The `writeup` and `figures` bundles carry descriptions.
+
 ## phenomaton 0.13.7
 
 Fixed

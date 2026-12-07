@@ -27,7 +27,7 @@ def test_every_preset_joins_the_core_its_interaction_and_its_organization():
     for i in compose.INTERACTIONS:
         for o in compose.ORGANIZATIONS:
             prompt = _preset(i, o)["root"]["role_prompt"]
-            assert prompt.startswith(compose.core()), (i, o)
+            assert prompt.startswith(compose.block("harness") + "\n" + compose.core()), (i, o)
             assert compose.block(f"interaction-{i}") in prompt and compose.block(f"organization-{o}") in prompt
             for other in compose.INTERACTIONS:
                 if other != i:

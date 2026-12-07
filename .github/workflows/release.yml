@@ -75,7 +75,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install toolbase==0.18.0 pyyaml
+      - run: pip install toolbase==0.18.1 pyyaml
       - name: Pack
         run: |
           if [[ "${GITHUB_REF_TYPE}" == tag ]]; then ref="${GITHUB_REF_NAME}"; else ref=HEAD; fi
