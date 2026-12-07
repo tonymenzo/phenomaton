@@ -41,8 +41,10 @@ pub struct Release {
     pub version: String,
     /// The release's page, with its downloads.
     pub page: String,
-    /// What changed: the changelog as of that tag (the release's own notes are empty).
+    /// What changed: the changelog as of that tag.
     pub notes: String,
+    /// Whether this app can install it in place (`selfupdate.rs`); otherwise the page links to the release.
+    pub install: bool,
 }
 
 /// The last question asked, and the last answer.
@@ -161,6 +163,7 @@ pub fn release(repo: &str, tag: &str) -> Release {
         version: tag.trim_start_matches(['v', 'V']).to_string(),
         page: format!("https://github.com/{repo}/releases/tag/{tag}"),
         notes: format!("https://github.com/{repo}/blob/{tag}/CHANGELOG.md"),
+        install: crate::selfupdate::AVAILABLE,
     }
 }
 
@@ -320,6 +323,7 @@ mod tests {
                 version: "0.14.0".into(),
                 page: "https://github.com/owner/project/releases/tag/v0.14.0".into(),
                 notes: "https://github.com/owner/project/blob/v0.14.0/CHANGELOG.md".into(),
+                install: cfg!(target_os = "macos"),
             }
         );
     }

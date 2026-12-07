@@ -32,6 +32,7 @@ mod native;
 mod scan;
 mod settings;
 mod setup;
+mod selfupdate;
 mod update;
 
 use std::collections::HashMap;
@@ -1477,6 +1478,25 @@ fn stop(shared: State<Shared>) {
     stop_backend(&mut shared.0.lock().unwrap());
 }
 
+/// Download and install the offered release in place (a Mac only). Returns when the new
+/// application is in place; it runs from the next start (`restart_app`).
+#[tauri::command]
+async fn install_update(app: AppHandle, version: String) -> Result<(), String> {
+    selfupdate::install(&app, &version).await
+}
+
+#[tauri::command]
+fn update_progress(progress: State<selfupdate::Progress>) -> selfupdate::Seen {
+    progress.seen()
+}
+
+/// Stop the backend, as quitting does, and start the app again: after an update, the new version.
+#[tauri::command]
+fn restart_app(app: AppHandle, shared: State<Shared>) {
+    stop_backend(&mut shared.0.lock().unwrap());
+    app.restart();
+}
+
 /// Where the window may go: the app's own pages, and the hub this app started.
 fn allowed(url: &url::Url, port: Option<u16>) -> bool {
     match url.scheme() {
@@ -1509,12 +1529,27 @@ fn paint_bar(window: &tauri::WebviewWindow, theme: tauri::Theme) {
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_opener::init());
+    #[cfg(target_os = "macos")]
+    let app = app.plugin(tauri_plugin_updater::Builder::new().build());
+    let app = app
         .manage(Shared(Mutex::new(Backend::default())))
         .manage(Jobs::default())
-        .invoke_handler(tauri::generate_handler![status, remembered, choose_folder, start, stop, open_installer, setup_step, job, cancel, progress, update, set_updates, native, choose_python, reset_python, pythons, use_python, removed_images, report_link])
+        .manage(selfupdate::Progress::default())
+        .invoke_handler(tauri::generate_handler![status, remembered, choose_folder, start, stop, open_installer, setup_step, job, cancel, progress, update, set_updates, install_update, update_progress, restart_app, native, choose_python, reset_python, pythons, use_python, removed_images, report_link])
         .setup(|app| {
             let handle = app.handle().clone();
+            // A debug build started with PHENOMATON_UPDATE_TRY=<version> installs that update and
+            // exits, saying how it went: the in-place install, tried without the page.
+            #[cfg(debug_assertions)]
+            if let Ok(version) = std::env::var("PHENOMATON_UPDATE_TRY") {
+                let h = handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    let result = selfupdate::install(&h, &version).await;
+                    eprintln!("update try: {result:?} {:?}", h.state::<selfupdate::Progress>().seen());
+                    h.exit(if result.is_ok() { 0 } else { 1 });
+                });
+            }
             let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Phenomaton")
                 .inner_size(1280.0, 860.0)

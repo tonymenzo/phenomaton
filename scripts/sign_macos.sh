@@ -12,6 +12,15 @@
 #
 #   NOTARY_PROFILE     the saved profile's name          (phenomaton)
 #   SIGNING_IDENTITY   a certificate's SHA-1, to choose  (the first Developer ID Application found)
+#   UPDATER_KEY        the updater's private key file    (~/.tauri/phenomaton-updater.key)
+#
+# With the updater's key it also writes what an installed app updates itself from
+# (app/src-tauri/src/selfupdate.rs): the notarized application as
+# Phenomaton-<version>-<arch>.app.tar.gz, and latest.json, which names that file at
+# its release address with its signature. Both are attached to the release beside the
+# disk image. The key is the private half of plugins.updater.pubkey in tauri.conf.json;
+# without it installed apps can take no further update, so it is kept, and backed up,
+# outside the repository.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -54,6 +63,30 @@ dmg="${out}/Phenomaton-${version}-$(uname -m).dmg"
 hdiutil create -volname Phenomaton -srcfolder "${work}/dmg" -ov -format UDZO "${dmg}" >/dev/null
 codesign --sign "${identity}" --timestamp "${dmg}"
 notarize "${dmg}" "${dmg}"
+
+key="${UPDATER_KEY:-${HOME}/.tauri/phenomaton-updater.key}"
+if [[ -f "${key}" ]]; then
+  arch="$(uname -m)"
+  bundle="${out}/Phenomaton-${version}-${arch}.app.tar.gz"
+  tar -czf "${bundle}" -C "$(dirname "${app}")" Phenomaton.app
+  (cd "${repo}/app" && npx tauri signer sign -f "${key}" -p "${UPDATER_KEY_PASSWORD:-}" --app-version "${version}" "${bundle}" >/dev/null)
+  repository="$(sed -nE 's#.*"url": *"https://github.com/([^/"]+/[^/"]+)/issues/new".*#\1#p' "${repo}/hylo/web/manifest.json" | head -n 1)"
+  [[ -n "${repository}" ]] || { echo "sign_macos.sh: no report.url in hylo/web/manifest.json" >&2; exit 1; }
+  [[ "${arch}" == arm64 ]] && target=darwin-aarch64 || target="darwin-${arch}"
+  python3 - "${bundle}.sig" "${out}/latest.json" "${version}" "${target}" \
+    "https://github.com/${repository}/releases/download/v${version}/$(basename "${bundle}")" <<'PY'
+import datetime, json, sys
+sig, out, version, target, url = sys.argv[1:]
+json.dump({"version": version,
+           "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "platforms": {target: {"signature": open(sig).read().strip(), "url": url}}},
+          open(out, "w"), indent=2)
+PY
+  rm -f "${bundle}.sig"
+  echo "wrote ${bundle} and ${out}/latest.json"
+else
+  echo "sign_macos.sh: no updater key at ${key}: no in-place update for this release" >&2
+fi
 
 spctl -a --type execute "${app}"
 spctl -a --type open --context context:primary-signature "${dmg}"

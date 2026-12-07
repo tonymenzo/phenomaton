@@ -164,10 +164,12 @@ header .spacer { flex: 1; min-width: 0; }
 header .report { color: var(--fg); }
 .report:not([href]) { visibility: hidden; }
 /* Download: a flat button of the page's one height. */
-.update a.download { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid var(--faint);
+.update a.download, .update button.download { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border: 1px solid var(--faint);
                      border-radius: 7px; color: var(--fg); text-decoration: none; font: 12px var(--mono); }
-.update a.download:hover { border-color: var(--accent); }
-.report:focus-visible, .update a:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.update button.download { background: transparent; cursor: pointer; min-width: 17ch; justify-content: center; font-variant-numeric: tabular-nums; }
+.update button.download:disabled { cursor: default; color: var(--dim); }
+.update a.download:hover, .update button.download:hover:not(:disabled) { border-color: var(--accent); }
+.report:focus-visible, .update a:focus-visible, .update button:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 header .report { margin-left: 18px; }
 .version { margin-left: 6px; min-width: 8ch; text-align: right; font: 12px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
 

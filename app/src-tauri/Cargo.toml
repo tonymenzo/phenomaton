@@ -1,6 +1,6 @@
 [package]
 name = "phenomaton-app"
-version = "0.13.8"
+version = "0.13.9"
 description = "The phenomaton desktop app"
 edition = "2021"
 license = "GPL-3.0-or-later"
@@ -27,3 +27,6 @@ libc = "0.2"
 opt-level = "s"
 lto = true
 strip = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+tauri-plugin-updater = "2.14.1"
