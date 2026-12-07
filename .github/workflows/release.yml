@@ -176,6 +176,11 @@ jobs:
         env:
           RUNTIME: docker
           PYTHON: python
+          # The environment is heptapod's own published image, not one built again here, and the
+          # layers on top are reused from the last release where their inputs did not change: an
+          # update then fetches what changed, not 3 GB that are the same files as before.
+          BASE_IMAGE: toolkit
+          BUILD_CACHE_FROM: ${{ env.IMAGE }}:latest
           IMAGE_TAG: ${{ env.IMAGE }}:${{ needs.version.outputs.tag }}-${{ matrix.arch }}
           TOOLKIT_TARBALLS: ${{ github.ref_type == 'tag' && format('{0}/tarballs', runner.temp) || '' }}
           GH_TOKEN: ${{ secrets.SOURCES_TOKEN || github.token }}     # the toolkits' release assets, private repositories included

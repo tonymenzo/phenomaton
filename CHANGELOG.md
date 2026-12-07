@@ -1,5 +1,16 @@
 # Changelog
 
+## phenomaton 0.13.13
+
+Changed
+- An update downloads what changed, not the whole image. Every release was built from nothing, so
+  its 3 GB arrived as new layers although nearly all of it, the physics programs above all, was
+  the same files as before (3.00 of 3.05 GB fetched again from 0.13.11 to 0.13.12). The image is now
+  built on heptapod's own published image, whose layers a release of Phenomaton leaves alone, and
+  each layer of its own is reused from the last release where nothing in it changed; the harness's
+  dependencies are a layer apart from hylo itself for that reason. The first update to this
+  version still fetches Phenomaton's own layers once.
+
 ## phenomaton 0.13.12
 
 Added

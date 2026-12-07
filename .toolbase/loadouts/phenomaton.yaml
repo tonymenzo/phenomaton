@@ -6,7 +6,7 @@
 #   tb connect claude-code --loadout phenomaton
 versions:
   heptapod: 3.15.1
-  phenomaton: 0.13.12
+  phenomaton: 0.13.13
 toolkits:
   heptapod:
     bundles:
