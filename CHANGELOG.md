@@ -1,5 +1,15 @@
 # Changelog
 
+## phenomaton 0.13.14
+
+Fixed (hylo 0.4.11)
+- A session ends when its root agent is terminated: the hub then lists it as finished, to replay. It
+  stayed listed as running.
+- A document opened beside the chat keeps its distance from it at every width; the two could meet
+  and overlap.
+- The `run` button and the live/replay badge in a session's top bar keep their text in the middle of
+  the outline when the window is zoomed.
+
 ## phenomaton 0.13.13
 
 Changed

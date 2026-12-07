@@ -90,9 +90,6 @@
   --bar-name-dy: -2px; --bar-tab-dy: -1px; --bar-text-dy: 0px; --bar-small-dy: -1px;
 }
 #topbar { --switch-color: var(--fg); }
-/* The live/replay badge: its small text needs no upward nudge. With one, "live" sat a pixel and a
-   third above the middle of its outline; without, its letters are centred and descenders hang below. */
-#topbar > .badge { --dy: 0px; }
 
 /* The trace view (tooltrace's viewer): messages between agents in amber, as in
    tooltrace's own look, so they stand apart from the white hierarchy and text. */
