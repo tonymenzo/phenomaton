@@ -473,7 +473,33 @@
     for (const a of [notes, get]) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
     notes.title = `The changes in ${release.version}, on GitHub`;
     get.title = `The ${release.version} release on GitHub, with its downloads`;
-    $("#update").replaceChildren(what, notes, get);
+    if (!release.install) { $("#update").replaceChildren(what, notes, get); return; }
+    // Where the app can replace itself: one button that downloads and installs the release, then
+    // offers the restart. If that fails, the link to the release takes its place.
+    const go = document.createElement("button"); go.type = "button"; go.className = "download"; go.textContent = "Update";
+    go.title = `Download ${release.version} and install it in place of this version`;
+    go.addEventListener("click", () => installUpdate(release, what, go, get));
+    $("#update").replaceChildren(what, notes, go);
+  }
+  async function installUpdate(release, what, go, get) {
+    if (go.dataset.ready) { go.disabled = true; invoke("restart_app"); return; }
+    go.disabled = true; go.textContent = "Downloading";
+    const tick = setInterval(async () => {
+      try {
+        const p = await invoke("update_progress");
+        if (p.total > 0) go.textContent = `Downloading ${Math.min(99, Math.floor(100 * p.done / p.total))}%`;
+      } catch { /* the button keeps its last text */ }
+    }, 300);
+    try {
+      await invoke("install_update", { version: release.version });
+      what.textContent = `${release.version} is installed`;
+      go.textContent = "Restart"; go.dataset.ready = "1"; go.disabled = false;
+      go.title = `Restart Phenomaton to run ${release.version}; this stops the backend`;
+    } catch (e) {
+      what.textContent = `${release.version} could not be installed here`;
+      what.title = String(e);
+      go.replaceWith(get);
+    } finally { clearInterval(tick); }
   }
 
   async function check() {

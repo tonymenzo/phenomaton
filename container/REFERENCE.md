@@ -28,7 +28,7 @@ The launcher's commands are listed by `phenomaton help`. Beyond the ones below: 
 
 ```sh
 container/build.sh                       # podman or docker; add --sif for Apptainer
-export PHENOMATON_IMAGE=phenomaton:0.13.8    # or /path/to/phenomaton-0.13.2.sif
+export PHENOMATON_IMAGE=phenomaton:0.13.9    # or /path/to/phenomaton-0.13.2.sif
 mkdir ~/hbb-study && cd ~/hbb-study
 phenomaton check                         # the image's promises, no model call
 phenomaton doctor                        # this machine: keys, Mathematica, network
@@ -168,6 +168,7 @@ The lock lists this repository's own package by its sha256, so the lock is not i
 1. Bump the version: `toolkit.yaml`, `pyproject.toml`, the loadouts' pins, `app/src-tauri/Cargo.toml` and `app/package.json` (the application's build stops if those two are not `toolkit.yaml`'s), `CHANGELOG.md`. Commit.
 2. Run `scripts/pack_release.sh` and put the version and the sha256 it prints in the lock's phenomaton entry. If heptapod's pin moved, attach its tarball to its release and update its entry too. Commit. This commit does not change the package.
 3. Tag. The release workflow packs the toolkit again, stops if the result is not the file the lock lists, attaches `phenomaton-<version>.tar.gz` and `phenomaton.tar.gz` to the release, and builds the image from the lock.
+4. On a Mac, at the tag: `scripts/sign_macos.sh <directory>` builds, signs and notarizes the application and writes the disk image, the update bundle (`Phenomaton-<version>-<arch>.app.tar.gz`) and `latest.json`. Attach the bundle and `latest.json` to the release first and the disk image last: installed applications offer a release once it holds the disk image, and update from the other two. The update bundle is signed with the updater's private key (`~/.tauri/phenomaton-updater.key`, or `UPDATER_KEY`), whose public half is `plugins.updater.pubkey` in `app/src-tauri/tauri.conf.json`. Installed applications accept updates signed with that key only, so it is kept and backed up outside the repository.
 
 If the workflow's sha256 differs from the one packed on your machine (a different zlib), run the workflow by hand before tagging. It prints the sha256 it builds, which is the one to put in the lock.
 
@@ -458,7 +459,7 @@ Still owed:
 
 ## Versions
 
-`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.8, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
+`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.9, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
 That recipe was brought to the current releases on 2026-11-30, each looked up at its source that day.
 
 | Program | Version | Note |

@@ -1,5 +1,20 @@
 # Changelog
 
+## phenomaton 0.13.9
+
+Added
+- On a Mac the application updates itself. When a newer release is out the top bar offers **Update**:
+  it downloads the release's signed bundle, checks it against the application's updater key and
+  installs it in place, then offers **Restart**. Nothing is downloaded before you ask, and the
+  application restarts only when you say. Releases carry the bundle
+  (`Phenomaton-<version>-<arch>.app.tar.gz`) and `latest.json`, written by `scripts/sign_macos.sh`.
+  This version must still be installed from the `.dmg`; later ones update from it. On Linux the bar
+  links to the release as before.
+
+Changed
+- A release on GitHub carries its section of this changelog as its notes
+  (`scripts/release_notes.sh`); they were empty.
+
 ## phenomaton 0.13.8
 
 Changed

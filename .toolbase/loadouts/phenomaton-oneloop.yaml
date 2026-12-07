@@ -3,7 +3,7 @@
 #   tb connect claude-code --loadout phenomaton-oneloop
 versions:
   heptapod: 3.15.1
-  phenomaton: 0.13.8
+  phenomaton: 0.13.9
 toolkits:
   heptapod:
     bundles:

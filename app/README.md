@@ -37,7 +37,7 @@ The application uses the image matching its version. You can choose a different 
 
 ## Updates and problem reports
 
-The **Updates** row on the start page says whether the application looks for a newer release on its own. With **Automatic** it asks GitHub's public releases API once a day; with **Manual** it asks nothing until you select **Check now**, which asks at once (at most once every 30 seconds). The request carries no account, token, name or path. The row says what was last learned: up to date, a newer version, or that a check you asked for could not reach GitHub. When a newer release is out, the top bar shows its version, **What's new** (the changelog at that release) and **Download** (the release page), which open in your browser; a release is offered only once it holds a package for your system. The application does not update itself.
+The **Updates** row on the start page says whether the application looks for a newer release on its own. With **Automatic** it asks GitHub's public releases API once a day; with **Manual** it asks nothing until you select **Check now**, which asks at once (at most once every 30 seconds). The request carries no account, token, name or path. The row says what was last learned: up to date, a newer version, or that a check you asked for could not reach GitHub. When a newer release is out, the top bar shows its version and **What's new** (the changelog at that release, in your browser); a release is offered only once it holds a package for your system. On a Mac, **Update** downloads the release, checks its signature and installs it in place of the running application, showing how far the download is; nothing is downloaded before you select it. **Restart** then starts the new version, which stops the backend as quitting does. If the update cannot be installed (the application is on a read-only volume, or the release holds no update bundle), the bar says so and offers **Download**, the release page. On Linux the bar offers **Download**: installing a package needs your package manager, so the application does not replace itself.
 
 The row's choice is kept as `PHENOMATON_UPDATE_CHECK=on` or `off` in `~/.config/phenomaton/app.env`. Setting the variable in the environment fixes the choice, and the row shows it as set there.
 
@@ -105,6 +105,7 @@ The application uses Tauri. The bundled start page chooses the runtime and proje
 | `src/` | Start page HTML, CSS, and JavaScript |
 | `src-tauri/src/lib.rs` | Runtime discovery, launcher lifecycle, and navigation checks |
 | `src-tauri/src/update.rs` | The daily check for a newer release |
+| `src-tauri/src/selfupdate.rs` | Installing a newer release in place, on a Mac |
 | `src-tauri/src/report.rs` | Problem-report links and the scrubbing of what they hold |
 | `src-tauri/tauri.conf.json` | Packaging and bundled resources |
 | `src-tauri/capabilities/default.json` | Commands available to the bundled start page |
