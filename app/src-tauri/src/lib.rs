@@ -34,6 +34,7 @@ mod settings;
 mod setup;
 mod selfupdate;
 mod update;
+mod zoom;
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read};
@@ -386,7 +387,7 @@ const NATIVE_ENV: EnvFile =
 const CONTAINER_ENV: EnvFile = ("container.env", &["PHENOMATON_IMAGE", "PHENOMATON_RUNTIME"]);
 /// The app itself, in either mode: `PHENOMATON_UPDATE_CHECK=off` stops the daily look for a newer release.
 /// `PHENOMATON_KEEP_IMAGES=1` keeps earlier versions' images after an update (`images.rs`).
-const APP_ENV: EnvFile = ("app.env", &["PHENOMATON_UPDATE_CHECK", "PHENOMATON_KEEP_IMAGES"]);
+const APP_ENV: EnvFile = ("app.env", &["PHENOMATON_UPDATE_CHECK", "PHENOMATON_KEEP_IMAGES", "PHENOMATON_ZOOM"]);
 
 fn config_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("XDG_CONFIG_HOME").filter(|d| !d.is_empty()) {
@@ -1497,6 +1498,28 @@ fn restart_app(app: AppHandle, shared: State<Shared>) {
     app.restart();
 }
 
+/// The window's zoom, in percent.
+struct Zoom(Mutex<u32>);
+
+/// One press of a zoom key: the next level, applied to the window and kept for the next start.
+fn set_zoom(app: &AppHandle, how: &str) {
+    let state = app.state::<Zoom>();
+    let mut now = state.0.lock().unwrap();
+    let Some(next) = zoom::step(*now, how) else { return };
+    if next == *now {
+        return;
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        if window.set_zoom(f64::from(next) / 100.0).is_ok() {
+            *now = next;
+            eprintln!("zoom {next}%");
+            if let Some(dir) = config_dir() {
+                let _ = settings::write(&dir, APP_ENV.0, "PHENOMATON_ZOOM", (next != 100).then(|| next.to_string()).as_deref());
+            }
+        }
+    }
+}
+
 /// Where the window may go: the app's own pages, and the hub this app started.
 fn allowed(url: &url::Url, port: Option<u16>) -> bool {
     match url.scheme() {
@@ -1536,9 +1559,25 @@ pub fn run() {
         .manage(Shared(Mutex::new(Backend::default())))
         .manage(Jobs::default())
         .manage(selfupdate::Progress::default())
+        .manage(Zoom(Mutex::new(100)))
         .invoke_handler(tauri::generate_handler![status, remembered, choose_folder, start, stop, open_installer, setup_step, job, cancel, progress, update, set_updates, install_update, update_progress, restart_app, native, choose_python, reset_python, pythons, use_python, removed_images, report_link])
         .setup(|app| {
             let handle = app.handle().clone();
+            // A debug build started with PHENOMATON_ZOOM_TRY=<in|out|reset> asks for that zoom from the page,
+            // as a key would, once the page is up, and exits: the page-to-app request, tried without a keyboard.
+            #[cfg(debug_assertions)]
+            if let Ok(how) = std::env::var("PHENOMATON_ZOOM_TRY") {
+                let h = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_secs(3));
+                    if let Some(w) = h.get_webview_window("main") {
+                        let _ = w.eval(format!("window.location.href = 'phenomaton-app://zoom/{how}'"));
+                    }
+                    std::thread::sleep(Duration::from_secs(2));
+                    eprintln!("zoom try: now {}%, page at {:?}", *h.state::<Zoom>().0.lock().unwrap(), h.get_webview_window("main").and_then(|w| w.url().ok()).map(|u| u.scheme().to_string()));
+                    h.exit(0);
+                });
+            }
             // A debug build started with PHENOMATON_UPDATE_TRY=<version> installs that update and
             // exits, saying how it went: the in-place install, tried without the page.
             #[cfg(debug_assertions)]
@@ -1561,7 +1600,15 @@ pub fn run() {
             let builder = builder.title_bar_style(tauri::TitleBarStyle::Transparent).hidden_title(true);
             let window = builder
                 .initialization_script(NEW_WINDOW_LINKS)
+                .initialization_script(zoom::KEYS)
                 .on_navigation(move |url| {
+                    // A page's zoom keys ask this way (zoom.rs): the request is taken, the navigation refused.
+                    if url.scheme() == "phenomaton-app" {
+                        if url.host_str() == Some("zoom") {
+                            set_zoom(&handle, url.path().trim_start_matches('/'));
+                        }
+                        return false;
+                    }
                     let port = handle.state::<Shared>().0.lock().unwrap().port;
                     let ok = allowed(url, port);
                     // Where the window went, without the query (it holds the token).
@@ -1576,6 +1623,11 @@ pub fn run() {
                     false
                 })
                 .build()?;
+            let level = zoom::kept(setting(APP_ENV, "PHENOMATON_ZOOM").as_deref());
+            *app.state::<Zoom>().0.lock().unwrap() = level;
+            if level != 100 {
+                let _ = window.set_zoom(f64::from(level) / 100.0);
+            }
             paint_bar(&window, window.theme().unwrap_or(tauri::Theme::Dark));
             let painted = window.clone();
             window.on_window_event(move |event| {
