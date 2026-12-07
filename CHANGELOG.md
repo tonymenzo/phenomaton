@@ -1,5 +1,20 @@
 # Changelog
 
+## phenomaton 0.13.10
+
+Changed
+- One loadout where there were two: the one-loop and MaRTIn bundles are in the default loadout, and
+  `phenomaton-oneloop` is gone. The bundles are served where Mathematica is set up, and the lead is
+  shown only those that can run. A project's copies of the shipped loadouts now follow the toolkit
+  from release to release (before, they stayed as first written, so an older project lacked the
+  `screen` bundle); a loadout you changed or made yourself is never touched.
+- The model menus list every model the Claude account offers, earlier versions included, after the
+  current ones, and say "Loading models" until the account's own list is known. Before, the menu
+  opened on a fixed list without Fable and filled in a few seconds later (hylo 0.4.9).
+- Setup tab: a program's name leads to its home page; what is not set up reads "not configured",
+  and a path that is on this machine and not in the container says so in one short line.
+- hylo 0.4.9.
+
 ## phenomaton 0.13.9
 
 Added

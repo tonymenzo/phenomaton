@@ -28,7 +28,7 @@ The launcher's commands are listed by `phenomaton help`. Beyond the ones below: 
 
 ```sh
 container/build.sh                       # podman or docker; add --sif for Apptainer
-export PHENOMATON_IMAGE=phenomaton:0.13.9    # or /path/to/phenomaton-0.13.2.sif
+export PHENOMATON_IMAGE=phenomaton:0.13.10    # or /path/to/phenomaton-0.13.2.sif
 mkdir ~/hbb-study && cd ~/hbb-study
 phenomaton check                         # the image's promises, no model call
 phenomaton doctor                        # this machine: keys, Mathematica, network
@@ -52,7 +52,7 @@ The simplest way to sign in is on the page: the setup tab has a Sign in control 
 
 A sign-in is needed once because the container is Linux: Claude Code keeps its login on a Mac in the Keychain, which the container cannot read. The interactive sign-in is kept in the state directory, so it lasts across sessions and images. `phenomaton login codex` does the same for Codex, and `phenomaton login status` shows what is set without showing any value.
 
-A loadout the toolkit ships is offered only where it can run: the default always, another only if every bundle it adds to the default can be served on this installation. `phenomaton-oneloop` therefore appears where Mathematica is set up and not in the plain image.
+A loadout the toolkit ships is offered only where it can run: the default always, another only if every bundle it adds to the default can be served on this installation. The default holds the one-loop and MaRTIn bundles, which are served where Mathematica is set up. A project's copy of a shipped loadout follows the toolkit from release to release as long as nobody changed what it grants; one you changed, and a loadout of your own, are never touched.
 
 Mathematica cannot be redistributed. On a Mac, use the Mac's own Mathematica through the bridge (next section). Otherwise either build with `--wolfram` (your own image, linux/amd64, never pushed) and activate once with `phenomaton shell`, or on Linux point at the site's install with `PHENOMATON_PROGRAM_WOLFRAMSCRIPT_PATH` ([Your own build of a program](#your-own-build-of-a-program)). Without it the `feynrules`, `eda` and `wolfram` bundles are unavailable and `phenomaton doctor` says so.
 
@@ -459,7 +459,7 @@ Still owed:
 
 ## Versions
 
-`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.9, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
+`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.15.1 with phenomaton 0.13.10, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
 That recipe was brought to the current releases on 2026-11-30, each looked up at its source that day.
 
 | Program | Version | Note |

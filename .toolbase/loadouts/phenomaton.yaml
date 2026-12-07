@@ -1,12 +1,12 @@
 # phenomaton: the default. The HEPTAPOD bundles an assay uses, from the model to the
 # sensitivity map and its marginal cells; an agent on hylo grants each helper a part
-# of it (phenomaton__tools). Loop computations are in phenomaton-oneloop; Sherpa and the
-# model-specific bundles (llp, bsm) are left out.
+# of it (phenomaton__tools). The one-loop and MaRTIn bundles are in it too, and are served
+# where Mathematica is set up. Sherpa and the model-specific bundles (llp, bsm) are left out.
 #   hylo: the ceiling of the duo and team presets (hylo/*-duo.yaml, hylo/*-team.yaml)
 #   tb connect claude-code --loadout phenomaton
 versions:
   heptapod: 3.15.1
-  phenomaton: 0.13.9
+  phenomaton: 0.13.10
 toolkits:
   heptapod:
     bundles:
@@ -39,6 +39,12 @@ toolkits:
     - inspire
     - hepdata
     - logging
+    - oneloop
+    - oneloop_martin
+    - looptools
+    - packagex
+    - martin
+    - martin_run
     skills:
       disabled:
       - pythia_forward_run_cards   # served whenever llp is installable, whatever the bundles

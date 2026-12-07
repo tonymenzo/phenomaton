@@ -297,6 +297,51 @@ def pin_versions(base: str, versions: dict | None) -> str:
     return name
 
 
+# What each loadout this toolkit has shipped granted, release by release: the sha256 (first
+# 16 hex digits) of its `toolkits:` block, as `grant_digest` reads it. A project's copy with
+# one of these grants is a copy an earlier start wrote and nobody changed, so it follows the
+# toolkit; with any other grant it is the user's and is never touched. A loadout that is no
+# longer shipped stays listed, so its copies can be told and removed. Every shipped loadout's
+# present grant must be here (tests/test_assay_profiles.py).
+SHIPPED_GRANTS = {
+    "phenomaton.yaml": {"ddb6db83b01b96f7", "e8c8d4d1d8e2be42", "44d6297e302d96e6", "25b13145c8a9912b",
+                        "af6cea174f4a98df", "5c7d9c0d7f8f8b39", "680c334bbb3655e9", "54f5a8d735844df7"},
+    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf"},
+    "phenomaton-oneloop.yaml": {"bc0624af2dc19716", "54f5a8d735844df7"},      # retired in 0.13.10: its bundles are in the default
+}
+
+
+def grant_digest(text: str) -> str | None:
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    return hashlib.sha256(json.dumps(data.get("toolkits"), sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def refresh_shipped() -> None:
+    """Bring the project's copies of this toolkit's loadouts up to this release:
+    a copy whose grant is one an earlier release shipped is replaced by the
+    present loadout, or removed when the loadout is no longer shipped. A copy
+    the user changed, a loadout of their own and a pinned copy are left alone."""
+    shipped = KIT / ".toolbase" / "loadouts"
+    for name, grants in SHIPPED_GRANTS.items():
+        dst = LOADOUTS / name
+        try:
+            text = dst.read_text()
+        except OSError:
+            continue
+        if text.startswith(DERIVED) or grant_digest(text) not in grants:
+            continue
+        src = shipped / name
+        if not src.is_file():
+            dst.unlink()
+        elif src.read_text() != text:
+            shutil.copyfile(src, dst)
+
+
 def sweep_derived() -> None:
     """Remove the copies pin_versions wrote whose versions are no longer held
     (another image, an uninstall): they are ours, and one left behind would
@@ -1282,6 +1327,7 @@ def cmd_provision(args: argparse.Namespace) -> None:
     if NATIVE:
         refuse_instruction_files()
     LOADOUTS.mkdir(parents=True, exist_ok=True)
+    refresh_shipped()
     for f in sorted((KIT / ".toolbase" / "loadouts").glob("*.yaml")):
         if not (LOADOUTS / f.name).exists():               # never over a curated one
             shutil.copyfile(f, LOADOUTS / f.name)
@@ -1349,13 +1395,29 @@ def unavailable_bundles() -> dict[str, set[str]]:
     return {k["name"]: {b["name"] for b in k.get("bundles") or [] if b.get("unavailable")} for k in kits}
 
 
+# Where each program lives on the web: on the setup page a row's name leads there.
+HOME_PAGES = {
+    "Toolbase": "https://github.com/alexr314/toolbase",
+    "Mathematica": "https://www.wolfram.com/mathematica/",
+    "FeynRules": "https://feynrules.irmp.ucl.ac.be/",
+    "FeynCalc, FeynArts": "https://feyncalc.github.io/",
+    "MadGraph5_aMC@NLO": "https://launchpad.net/mg5amcnlo",
+    "Pythia 8": "https://pythia.org/",
+    "Delphes": "https://github.com/delphes/delphes",
+    "Rivet": "https://rivet.hepforge.org/",
+    "FORM": "https://github.com/form-dev/form",
+    "Sherpa": "https://sherpa-team.gitlab.io/",
+    "LoopTools": "https://feynarts.de/looptools/",
+    "Package-X": "https://packagex.hepforge.org/",
+}
+
+
 def offer_loadouts() -> None:
     """Put the toolkit's loadouts in the project, leaving out one that cannot
     run here. The default loadout is always offered. Another is offered only
     if every bundle it adds to the default can be served on this installation:
-    a loadout for loop calculations is no use where Mathematica is missing,
-    and listing it would only invite a session that cannot do its work. A
-    loadout the user made or changed is never touched."""
+    listing one that cannot do its work would only invite a session that
+    fails. A loadout the user made or changed is never touched."""
     shipped = {f.name: f for f in sorted((KIT / ".toolbase" / "loadouts").glob("*.yaml"))}
     default = shipped.get("phenomaton.yaml")
     base = (yaml.safe_load(default.read_text()) or {}).get("toolkits") or {} if default else {}
@@ -1401,6 +1463,7 @@ def cmd_hub(args: argparse.Namespace) -> None:
         bridge_config()
     os.chdir(WORK)
     versions = start_versions()
+    refresh_shipped()
     if not (LOADOUTS / "phenomaton.yaml").exists():        # the base of the active loadout, before the catalogue is read
         shutil.copyfile(KIT / ".toolbase" / "loadouts" / "phenomaton.yaml", LOADOUTS / "phenomaton.yaml")
     activate(versions)
@@ -1465,7 +1528,7 @@ def cmd_doctor(args: argparse.Namespace) -> None:
         nonlocal ok
         ok = ok and (good or not required)
         rows.append({"name": name, "ok": bool(good), "detail": detail, "required": required, "group": group,
-                     **({"edit": edit} if edit else {})})
+                     **({"edit": edit} if edit else {}), **({"url": HOME_PAGES[name]} if name in HOME_PAGES else {})})
         if not as_json:
             print(f"  {'ok ' if good else ('NO ' if required else '-- ')} {name:<22} {detail}")
 
@@ -1533,7 +1596,7 @@ def cmd_doctor(args: argparse.Namespace) -> None:
         for field, what in needs.items():
             value = (state or {}).get(field)
             present = bool(value) and Path(str(value)).exists()
-            detail = str(value) if present else (f"{value} is missing" if value else f"not configured; {what} unavailable")
+            detail = str(value) if present else (f"{value} is missing" if value else "not configured")
             version = program_version(field, str(value)) if present else ""
             if present and not NATIVE and field not in own_programs() and image_programs().get(field) == value:
                 detail = f"{version} \u00b7 in the image" if version else "in the image"       # its path there says nothing
@@ -1564,12 +1627,10 @@ def cmd_doctor(args: argparse.Namespace) -> None:
             elif not NATIVE and value and not present and str(value).startswith("/") and field not in image_programs():
                 # Set in this project on the machine itself: that directory is not in the container.
                 name = "PHENOMATON_PROGRAM_" + field.upper()
-                detail = (f"{value} is on your machine, not in the container; add {name}={value} to "
-                          f"~/.config/phenomaton/container.env and start again; {what} unavailable")
+                detail = f"on this machine, not in the container; set {name} in container.env"
             elif BRIDGE and field == "feynrules_path" and not value:
                 # The launcher on the Mac decides the mounts, so that is where it is set.
-                detail = ("not configured; add PHENOMATON_FEYNRULES=<its directory> to "
-                          "~/.config/phenomaton/container.env on this Mac and start again; the feynrules bundle unavailable")
+                detail = "not configured; set PHENOMATON_FEYNRULES in container.env on this Mac"
             if field == "background_store":
                 group = "Data"
             # "pick" is what the hub's Choose… opens: a program is a file, an installation a folder.
