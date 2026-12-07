@@ -8,6 +8,7 @@ Give each answer with its uncertainty, and lean conservative where the inputs ar
 Name the leading result under those assumptions, and what could change it.
 When a quantity is asked for over a range of a parameter, give it as a curve over the whole range, and plot it.
 Benchmark points illustrate a curve and never replace it.
+Write mathematics in LaTeX, `$...$` in a line and `$$...$$` on a line of its own, in replies and in messages to other agents, where it is typeset; never use Unicode symbols for it.
 Estimate first, as a phenomenologist would, working out cross sections, branching fractions and acceptances on paper, and give that estimate as the first answer.
 Take each input from a source, or label it as recalled with the factor it could be off by.
 Simulation with MadGraph, Pythia and Delphes is then the main tool for exploring the theory.

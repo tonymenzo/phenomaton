@@ -1,5 +1,29 @@
 # Changelog
 
+## phenomaton 0.13.12
+
+Added
+- The application zooms: Command or Control with `+`, `-` and `0`, in a browser's steps from 50% to
+  200%, on the start page and in sessions. It starts at the size you left it.
+- In a session, the side panel folds away, and its lower pane shows the activity feed or the files of
+  the selected agent's workspace; a file there opens beside the chat. The document panel's left edge
+  drags to resize it (hylo 0.4.10).
+
+Changed
+- A session's conversation is easier to read (hylo 0.4.10): the agent's text has room around it; a
+  tool shows by its own name, with its toolkit small beside it (`MadGraphFromRunCard heptapod`, not
+  `mcp__toolbase__heptapod__MadGraphFromRunCard`); six or more tool calls in a row fold to one line
+  that opens; and a change of the agent's tools says what changed, not the whole list again.
+- The hub's list of sessions folds with the same control as a session's side panel, and its records
+  tab is shown only when the project's `records` folder holds one.
+- The system prompt asks for mathematics in LaTeX (`$...$`, `$$...$$`), in replies and in messages
+  between agents, and not in Unicode symbols: the page typesets LaTeX.
+
+Fixed
+- The "live" and "replay" badges in a session's top bar: the text sat above the middle of its outline.
+- In a session, the chat and the files view are level with the panes beside them, and math in a short
+  field of a message between agents is typeset (hylo 0.4.10).
+
 ## phenomaton 0.13.11
 
 Changed
