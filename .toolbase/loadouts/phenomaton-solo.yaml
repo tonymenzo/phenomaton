@@ -3,7 +3,7 @@
 # helpers or a parent needs.
 versions:
   heptapod: 3.15.1
-  phenomaton: 0.13.10
+  phenomaton: 0.13.11
 toolkits:
   heptapod:
     bundles:
