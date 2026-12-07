@@ -1,13 +1,12 @@
 ---
 name: phenomaton__tools
-description: The loadouts (phenomaton, phenomaton-oneloop, phenomaton-solo), the bundles each kind of work needs, and the rules for granting them to yourself or a helper.
+description: The loadouts (phenomaton, phenomaton-solo), the bundles each kind of work needs, and the rules for granting them to yourself or a helper.
 ---
 
 # Choosing tools
 
-There are three loadouts.
-- `phenomaton` is the default.
-- `phenomaton-oneloop` is the default plus `oneloop`, `oneloop_martin`, `looptools`, `packagex`, `martin` and `martin_run`. Use it for a request that needs loop-induced decays, indirect observables or running couplings.
+There are two loadouts.
+- `phenomaton` is the default. It holds the loop bundles too (`oneloop`, `oneloop_martin`, `looptools`, `packagex`, `martin` and `martin_run`), for loop-induced decays, indirect observables and running couplings. They are served where Mathematica is set up.
 - `phenomaton-solo` is the default without the delegation skill, for an agent that works alone.
 
 On hylo, the root's loadout is the ceiling for every grant.

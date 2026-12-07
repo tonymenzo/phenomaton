@@ -22,10 +22,49 @@ def table_bundles(stage):
     return re.findall(r"`([a-z0-9_]+)`", row.split("|")[2])
 
 
-def test_the_loadouts_are_the_default_the_one_loop_and_the_root():
-    assert {p.stem for p in LOADOUTS.glob("*.yaml")} == {"phenomaton", "phenomaton-oneloop", "phenomaton-solo"}
-    assert set(bundles("phenomaton-oneloop")) == set(bundles("phenomaton")) | LOOP
-    assert not LOOP & set(bundles("phenomaton"))
+def test_the_loadouts_are_the_default_and_the_root_and_both_hold_the_loop_bundles():
+    assert {p.stem for p in LOADOUTS.glob("*.yaml")} == {"phenomaton", "phenomaton-solo"}
+    assert LOOP <= set(bundles("phenomaton")) and set(bundles("phenomaton-solo")) == set(bundles("phenomaton"))
+
+
+def _session():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("phenomaton_session", ROOT / "container" / "session.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_every_shipped_loadouts_grant_is_recorded():
+    # A project's copy follows the toolkit only while its grant is one a release shipped
+    # (container/session.py, SHIPPED_GRANTS): a loadout changed here must be added there.
+    session = _session()
+    for f in LOADOUTS.glob("*.yaml"):
+        assert session.grant_digest(f.read_text()) in session.SHIPPED_GRANTS[f.name], f.name
+
+
+def test_a_projects_copy_follows_the_toolkit_unless_the_user_changed_it(tmp_path, monkeypatch):
+    session = _session()
+    project = tmp_path / "loadouts"
+    project.mkdir()
+    monkeypatch.setattr(session, "LOADOUTS", project)
+    monkeypatch.setattr(session, "KIT", ROOT)
+    shipped = (LOADOUTS / "phenomaton.yaml").read_text()
+    earlier = yaml.safe_load(shipped)
+    earlier["toolkits"]["heptapod"]["bundles"] = [b for b in earlier["toolkits"]["heptapod"]["bundles"] if b not in LOOP]
+    assert session.grant_digest(yaml.safe_dump(earlier)) in session.SHIPPED_GRANTS["phenomaton.yaml"]     # 0.13.9's default
+    (project / "phenomaton.yaml").write_text(yaml.safe_dump(earlier))
+    (project / "phenomaton-oneloop.yaml").write_text(shipped)                       # 0.13.9's one-loop loadout granted this
+    mine = yaml.safe_load(shipped)
+    mine["toolkits"]["heptapod"]["bundles"] = ["pdg", "mg5"]
+    (project / "phenomaton-solo.yaml").write_text(yaml.safe_dump(mine))             # the user's own cut of a shipped name
+    (project / "study.yaml").write_text(yaml.safe_dump(earlier))                    # the user's own name
+    (project / "phenomaton-heptapod-9-9-9.yaml").write_text(session.DERIVED + " phenomaton.yaml each time.\n" + shipped)
+    session.refresh_shipped()
+    assert (project / "phenomaton.yaml").read_text() == shipped                     # brought up to this release
+    assert not (project / "phenomaton-oneloop.yaml").exists()                       # no longer shipped
+    assert yaml.safe_load((project / "phenomaton-solo.yaml").read_text()) == mine   # changed by the user: left alone
+    assert (project / "study.yaml").is_file() and (project / "phenomaton-heptapod-9-9-9.yaml").is_file()
 
 
 @pytest.mark.parametrize("stage", STAGES)
@@ -34,5 +73,5 @@ def test_each_stage_grant_is_within_the_default(stage):
 
 
 def test_the_loadouts_pin_the_same_versions():
-    v = [yaml.safe_load((LOADOUTS / f"{n}.yaml").read_text())["versions"] for n in ("phenomaton", "phenomaton-oneloop", "phenomaton-solo")]
-    assert v[0] == v[1] == v[2] and "feyntable" not in v[0]
+    v = [yaml.safe_load((LOADOUTS / f"{n}.yaml").read_text())["versions"] for n in ("phenomaton", "phenomaton-solo")]
+    assert v[0] == v[1] and "feyntable" not in v[0]
