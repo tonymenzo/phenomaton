@@ -6,7 +6,7 @@ description: The loadouts (phenomaton, phenomaton-solo), how to choose bundles f
 # Choosing tools
 
 There are two loadouts.
-- `phenomaton` is the default. It holds the loop bundles too (`oneloop`, `oneloop_martin`, `looptools`, `packagex`, `martin` and `martin_run`), for loop-induced decays, indirect observables and running couplings. They are served where Mathematica is set up.
+- `phenomaton` is the default. It holds every HEPTAPOD bundle. One that needs a program this installation lacks (Mathematica, QGRAF, the background libraries) is not listed in your prompt and cannot be granted here.
 - `phenomaton-solo` is the default without the delegation skill, for an agent that works alone.
 
 Your prompt lists the bundles you hold, each with a line on what it is for.

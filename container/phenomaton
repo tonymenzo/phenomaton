@@ -45,6 +45,8 @@
 #   PHENOMATON_WOLFRAM    macOS: off, to not use this Mac's own Mathematica (sandboxed; README); host, to insist on it
 #   PHENOMATON_WOLFRAMSCRIPT, PHENOMATON_FEYNRULES   for it: the wolframscript and the FeynRules directory
 #   PHENOMATON_PACKAGEX   for it: a directory holding Package-X's OneLoop.m, or off, to not download it
+#   PHENOMATON_QGRAF      off, to not fetch and build QGRAF (for the MaRTIn bundles) at the first start; its licence
+#                         allows academic research and teaching use only (also a line in container.env)
 #   PHENOMATON_FEYNCALC   for it: off, to not offer the image's FeynCalc and FeynArts to this Mac's Mathematica
 #   PHENOMATON_WOLFRAM_READ   for it: further directories Mathematica may read, colon separated (add-on packages)
 #                         (these four also as KEY=value lines in ~/.config/phenomaton/container.env)
@@ -541,6 +543,7 @@ run_in() {
                                      -e "PHENOMATON_WOLFRAM_FEYNCALC=${bridge_base:+image}"
                                      -e "PHENOMATON_WOLFRAM_PACKAGEX=${bridge_px}")
     [[ -n "${programs}" ]] && argv+=(-e "PHENOMATON_PROGRAMS=${programs}")
+    [[ -n "$(setting PHENOMATON_QGRAF)" ]] && argv+=(-e "PHENOMATON_QGRAF=$(setting PHENOMATON_QGRAF)")
     [[ "${tty}" == 1 && -t 0 ]] && argv+=(-t)
     [[ -n "${PHENOMATON_MEMORY:-}" ]] && argv+=(--memory "${PHENOMATON_MEMORY}")
     [[ -n "${PHENOMATON_CPUS:-}" ]] && argv+=(--cpus "${PHENOMATON_CPUS}")
@@ -580,6 +583,7 @@ run_in() {
           --env "PHENOMATON_BIND=127.0.0.1" --env "PHENOMATON_PORT=${port}"
           --env "PHENOMATON_AUTO_APPROVE=${auto_approve:-0}")
     [[ -n "${programs}" ]] && argv+=(--env "PHENOMATON_PROGRAMS=${programs}")
+    [[ -n "$(setting PHENOMATON_QGRAF)" ]] && argv+=(--env "PHENOMATON_QGRAF=$(setting PHENOMATON_QGRAF)")
     [[ -f "${creds}" ]] && argv+=(--env-file "${creds}")
     local joined="" m
     for m in "${mounts[@]}"; do

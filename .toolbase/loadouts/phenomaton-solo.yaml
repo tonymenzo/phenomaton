@@ -3,7 +3,7 @@
 # helpers or a parent needs.
 versions:
   heptapod: 3.15.1
-  phenomaton: 0.13.15
+  phenomaton: 0.13.16
 toolkits:
   heptapod:
     bundles:
@@ -42,6 +42,16 @@ toolkits:
     - packagex
     - martin
     - martin_run
+    - units
+    - reverse
+    - arxiv
+    - figures
+    - bsm
+    - sherpa
+    - sherpa_cpp
+    - llp
+    - eft
+    - frgen
     skills:
       disabled:
       - pythia_forward_run_cards
