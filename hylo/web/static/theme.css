@@ -90,6 +90,9 @@
   --bar-name-dy: -2px; --bar-tab-dy: -1px; --bar-text-dy: 0px; --bar-small-dy: -1px;
 }
 #topbar { --switch-color: var(--fg); }
+/* A tab's pill around its word's tall letters: in a pill set around the lowercase, Red Hat Mono's
+   stand a pixel and a half above the middle, so the pill is raised by that (hylo, app.css). */
+#topbar { --tab-box-dy: calc(-1.5 * var(--u)); }
 
 /* The trace view (tooltrace's viewer): messages between agents in amber, as in
    tooltrace's own look, so they stand apart from the white hierarchy and text. */

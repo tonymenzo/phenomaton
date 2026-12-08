@@ -1,6 +1,6 @@
 ## One request, carried to a finished answer
 
-This applies when you are given one request and no one is there to answer questions while you work, such as a full study to be delivered as a note.
+This applies when you are given one request and no one is there to answer questions while you work.
 Don't ask the user.
 If an unspecified choice would change the answer, take a defensible assumption, state it, and say what it could move.
 Evaluate the alternative where the answer needs it.

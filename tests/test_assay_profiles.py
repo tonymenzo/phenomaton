@@ -9,17 +9,11 @@ yaml = pytest.importorskip("yaml")
 
 ROOT = Path(__file__).resolve().parents[1]
 LOADOUTS = ROOT / ".toolbase" / "loadouts"
-STAGES = ["Build", "Decay table", "Constrain", "Sensitivity"]
 LOOP = {"oneloop", "oneloop_martin", "looptools", "packagex", "martin", "martin_run"}
 
 
 def bundles(loadout):
     return yaml.safe_load((LOADOUTS / f"{loadout}.yaml").read_text())["toolkits"]["heptapod"]["bundles"]
-
-
-def table_bundles(stage):
-    row = next(l for l in (ROOT / "skills/tools/SKILL.md").read_text().splitlines() if l.startswith(f"| {stage} |"))
-    return re.findall(r"`([a-z0-9_]+)`", row.split("|")[2])
 
 
 def test_the_loadouts_are_the_default_and_the_root_and_both_hold_the_loop_bundles():
@@ -65,11 +59,6 @@ def test_a_projects_copy_follows_the_toolkit_unless_the_user_changed_it(tmp_path
     assert not (project / "phenomaton-oneloop.yaml").exists()                       # no longer shipped
     assert yaml.safe_load((project / "phenomaton-solo.yaml").read_text()) == mine   # changed by the user: left alone
     assert (project / "study.yaml").is_file() and (project / "phenomaton-heptapod-9-9-9.yaml").is_file()
-
-
-@pytest.mark.parametrize("stage", STAGES)
-def test_each_stage_grant_is_within_the_default(stage):
-    assert table_bundles(stage) and set(table_bundles(stage)) <= set(bundles("phenomaton"))
 
 
 def test_the_loadouts_pin_the_same_versions():

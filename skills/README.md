@@ -6,7 +6,7 @@ The procedure is implemented as skills, which the agents load as required.
 |---|---|
 | [`phenomaton__assay`](assay/SKILL.md) | the stages, checks and conventions of a complete study |
 | [`phenomaton__delegation`](delegation/SKILL.md) | task assignment, review and independent checks between agents |
-| [`phenomaton__tools`](tools/SKILL.md) | the loadouts, and the bundles each stage requires |
+| [`phenomaton__tools`](tools/SKILL.md) | the loadouts, choosing bundles and granting them |
 | [`phenomaton__model-building`](model-building/SKILL.md) | the FeynRules model, its UFO export, and its independent review |
 | [`phenomaton__decay-table`](decay-table/SKILL.md) | decay channels, widths, and the typeset table |
 | [`phenomaton__rates-and-scans`](rates-and-scans/SKILL.md) | widths, cross sections and parameter scans with MadGraph |

@@ -1,5 +1,23 @@
 # Changelog
 
+## phenomaton 0.13.15
+
+Changed
+- The system prompt and the tools skill, so that an agent reaches for the tools and sizes its work to
+  the request. The first estimate is of the quantities the request needs, made with the estimation
+  tools where they cover it, and simulation is for when the request needs it. Every input comes
+  from a source: a recalled number, labelled, is no longer allowed. Rule 4 reads "use a validated
+  tool wherever it covers the required calculation, and check independent derivations with it".
+  The unattended mode no longer gives a full study as its example. The tools skill says to look in
+  the bundle descriptions before working by hand, to grant what the request needs, and to wait a
+  turn for a grant instead of doing the calculation by hand; its table of bundles by stage is gone.
+
+Fixed
+- The top bar's tabs (`chat`, `graph`, `sessions`, ...): the selected tab's word sits in the middle of
+  its pill, at every zoom. Its tall letters stood a pixel and a half above the middle.
+- The live/replay badge's text sits in the middle of its outline; "replay" sat toward the bottom
+  (hylo 0.4.12).
+
 ## phenomaton 0.13.14
 
 Fixed (hylo 0.4.11)
