@@ -307,8 +307,8 @@ def pin_versions(base: str, versions: dict | None) -> str:
 SHIPPED_GRANTS = {
     "phenomaton.yaml": {"ddb6db83b01b96f7", "e8c8d4d1d8e2be42", "44d6297e302d96e6", "25b13145c8a9912b",
                         "af6cea174f4a98df", "5c7d9c0d7f8f8b39", "680c334bbb3655e9", "54f5a8d735844df7",
-                        "c32adc6c4fb7324b"},
-    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf", "4bc86cf7eb80eaf0"},
+                        "c32adc6c4fb7324b", "539d6c274ede9c0e"},
+    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf", "4bc86cf7eb80eaf0", "ad1d4c929a52869d"},
     "phenomaton-oneloop.yaml": {"bc0624af2dc19716", "54f5a8d735844df7"},      # retired in 0.13.10: its bundles are in the default
 }
 
@@ -556,7 +556,7 @@ def image_feyncalc() -> tuple:
     if BRIDGE and os.environ.get("PHENOMATON_WOLFRAM_FEYNCALC") != "image":
         return False, ("the image's is not offered to this Mac's Mathematica (PHENOMATON_FEYNCALC=off, or packages "
                        "installed for all users); a FeynCalc of your own is used")
-    return True, f"{found.group(1)} \u00b7 in the image; one installed in your Mathematica takes its place"
+    return True, f"{found.group(1)} \u00b7 in the image"
 
 
 HINTS = {"mg5_path": "path/to/MG5_aMC_vx_y_z", "feynrules_path": "path/to/FeynRules", "pythia_path": "path/to/pythia8xyz",
@@ -665,12 +665,12 @@ def fetch_qgraf(*, url: str | None = None, compiler: str | None = None, say=lamb
     def failed(why: str) -> None:
         mark.parent.mkdir(parents=True, exist_ok=True)
         mark.write_text(why + "\n")
-        say(f"phenomaton: QGRAF was not set up ({why}); the MaRTIn bundles stay unavailable. It is tried again tomorrow.")
+        say(f"phenomaton: QGRAF not built ({why}); retried tomorrow")
 
     if not compiler:
         return failed("no Fortran compiler in this image")
-    say(f"phenomaton: first start: fetching QGRAF {QGRAF_VERSION} from its author's site and building it here, for the MaRTIn "
-        "bundles. Its licence allows academic research and teaching use only; PHENOMATON_QGRAF=off skips this.")
+    # One short line: the app's start page shows the first 90 characters. The terms are in the README.
+    say(f"phenomaton: first start: building QGRAF {QGRAF_VERSION} from its author's site (academic use only)")
     import base64
     import tarfile
     import tempfile
@@ -730,12 +730,13 @@ def bridge_config() -> None:
     # here would hide the image's own programs behind directories that do not exist in the
     # container. Those are taken out (and kept beside the file, so nothing is lost); a path that
     # exists here, the bridge's, a mounted program of the user's own, and a setting the image has
-    # no program for are left alone.
+    # no program for are left alone. QGRAF built here (fetch_qgraf) counts as the image's own.
     if not NATIVE:
         keep = {**(bridge_paths().get("heptapod") or {}), **own_programs()}
         image = image_programs()
         gone = {k: v for k, v in held.items()
-                if (k in image or k == "packagex_path" and k in keep) and isinstance(v, str) and keep.get(k) != v and not Path(v).exists()
+                if (k in image or k == "packagex_path" and k in keep or k == "qgraf_path" and qgraf_built() and qgraf_wanted())
+                and isinstance(v, str) and keep.get(k) != v and not Path(v).exists()
                 and v != str(BRIDGE_DIR / "wolframscript")}          # the bridge's own is handled below
         if gone:
             aside = target.with_name(".phenomaton-host-paths.json")
@@ -1736,13 +1737,13 @@ def cmd_doctor(args: argparse.Namespace) -> None:
                 # Say what is really there: not a Mathematica in the container.
                 if field == "wolframscript_path":
                     present = present and bridge_reachable()
-                    detail = ("this Mac's own Mathematica, sandboxed, through the bridge" if present
+                    detail = ("this Mac's, through the bridge" if present
                               else "the bridge is on, but its helper on the host does not answer")
                 else:
                     ours = (re.fullmatch(r"(feynrules|packagex-oneloop)-([0-9.]+)", Path(str(value)).name)
                             if Path(str(value)).parent.name == "phenomaton" else None)
-                    said = {"feynrules": "{} \u00b7 the image's, copied to this Mac for its Mathematica",
-                            "packagex-oneloop": "OneLoop.m from FeynHelpers {} \u00b7 downloaded to this Mac for its Mathematica"}
+                    said = {"feynrules": "{} \u00b7 copied to this Mac",
+                            "packagex-oneloop": "OneLoop.m {} \u00b7 downloaded to this Mac"}
                     detail = ((said[ours.group(1)].format(ours.group(2)) if ours
                                else f"{value} (on the host, mounted read-only)") if present
                               else f"{value} is not mounted; {what} unavailable")
@@ -1753,17 +1754,17 @@ def cmd_doctor(args: argparse.Namespace) -> None:
             elif not NATIVE and value and not present and str(value).startswith("/") and field not in image_programs():
                 # Set in this project on the machine itself: that directory is not in the container.
                 name = "PHENOMATON_PROGRAM_" + field.upper()
-                detail = f"on this machine, not in the container; set {name} in container.env"
+                detail = f"not in the container; set {name} in container.env"
             elif BRIDGE and field == "feynrules_path" and not value:
                 # The launcher on the Mac decides the mounts, so that is where it is set.
                 detail = "not configured; set PHENOMATON_FEYNRULES in container.env on this Mac"
             if field == "qgraf_path" and not NATIVE:
                 if present and str(value) == str(qgraf_dir() / "qgraf"):
-                    detail = f"{QGRAF_VERSION} \u00b7 fetched from its author's site and built here \u00b7 academic research and teaching use only"
+                    detail = f"{QGRAF_VERSION} \u00b7 built here \u00b7 academic use only"
                 elif not present and os.environ.get("PHENOMATON_QGRAF", "").strip().lower() in ("off", "0", "no", "false"):
                     detail = "not fetched (PHENOMATON_QGRAF=off)"
                 elif not present:
-                    detail = "not set up yet; it is fetched and built at a start that has the network"
+                    detail = "not built yet; needs a network connection"
             if field == "background_store":
                 group = "Data"
             # "pick" is what the hub's Choose… opens: a program is a file, an installation a folder.

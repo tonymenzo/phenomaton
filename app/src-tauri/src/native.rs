@@ -197,9 +197,21 @@ pub fn probe(python: &Path) -> Option<Probe> {
         use std::os::unix::process::CommandExt;
         cmd.process_group(0);
     }
-    let Ok(mut child) = cmd.spawn() else {
-        let _ = std::fs::remove_dir(&cwd);
-        return None;
+    // A file just written can be refused as "text file busy" while another thread's new process
+    // still holds it open for writing; that passes in a moment.
+    let mut tries = 0;
+    let mut child = loop {
+        match cmd.spawn() {
+            Ok(child) => break child,
+            Err(e) if e.raw_os_error() == Some(26) && tries < 20 => {
+                tries += 1;
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(_) => {
+                let _ = std::fs::remove_dir(&cwd);
+                return None;
+            }
+        }
     };
     let mut stdout = child.stdout.take()?;
     let reader = std::thread::spawn(move || {

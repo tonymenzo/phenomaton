@@ -3,7 +3,7 @@
 # helpers or a parent needs.
 versions:
   heptapod: 3.15.1
-  phenomaton: 0.13.16
+  phenomaton: 0.13.17
 toolkits:
   heptapod:
     bundles:
@@ -54,7 +54,6 @@ toolkits:
     - frgen
     skills:
       disabled:
-      - pythia_forward_run_cards
       - setup
   phenomaton:
     skills:

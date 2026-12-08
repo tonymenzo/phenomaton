@@ -1,5 +1,21 @@
 # Changelog
 
+## phenomaton 0.13.17
+
+Fixed
+- A project used earlier on the machine itself could hold that machine's `qgraf_path`, which does
+  not exist in the container, and it hid the QGRAF built there: the MaRTIn bundles stayed
+  unavailable in that project. Such a path is now set aside (kept in `.phenomaton-host-paths.json`)
+  for the one built in the container.
+- A flaky test of the app's Python probe: starting a program written a moment earlier could be
+  refused as "text file busy"; the probe now tries again briefly.
+
+Changed
+- The HEPTAPOD skill `pythia_forward_run_cards` is on in both loadouts, now that they hold the
+  `llp` bundle it serves.
+- Shorter wording on the setup tab's program rows and in the QGRAF start notice, which the start
+  page had cut off at 90 characters.
+
 ## phenomaton 0.13.16
 
 Added
