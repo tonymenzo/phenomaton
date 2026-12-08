@@ -25,9 +25,9 @@ toolkits:
       asset: heptapod-3.15.1.tar.gz
       sha256: de86506e4e719ba1cb00c3bd4bb60c6cd22dfe8c01b9427a0d9426c4b750c080
   phenomaton:
-    - version: "0.13.15"
+    - version: "0.13.16"
       default: true
       repo: tonymenzo/phenomaton
-      tag: v0.13.15
-      asset: phenomaton-0.13.15.tar.gz
-      sha256: 8de6fa5936fabba6b91281a584f46c5587bb1a0e64458245a9c181c82214fe72
+      tag: v0.13.16
+      asset: phenomaton-0.13.16.tar.gz
+      sha256: 7468939302208647eb59fdb871b1b03cc12603c12bb4e7a967ce20a0054a6fae

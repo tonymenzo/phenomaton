@@ -30,6 +30,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -305,8 +306,9 @@ def pin_versions(base: str, versions: dict | None) -> str:
 # present grant must be here (tests/test_assay_profiles.py).
 SHIPPED_GRANTS = {
     "phenomaton.yaml": {"ddb6db83b01b96f7", "e8c8d4d1d8e2be42", "44d6297e302d96e6", "25b13145c8a9912b",
-                        "af6cea174f4a98df", "5c7d9c0d7f8f8b39", "680c334bbb3655e9", "54f5a8d735844df7"},
-    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf"},
+                        "af6cea174f4a98df", "5c7d9c0d7f8f8b39", "680c334bbb3655e9", "54f5a8d735844df7",
+                        "c32adc6c4fb7324b"},
+    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf", "4bc86cf7eb80eaf0"},
     "phenomaton-oneloop.yaml": {"bc0624af2dc19716", "54f5a8d735844df7"},      # retired in 0.13.10: its bundles are in the default
 }
 
@@ -604,6 +606,118 @@ def image_programs() -> dict:
     return out
 
 
+# QGRAF, which MaRTIn generates its diagrams with (the martin_run and oneloop_martin bundles). Its
+# licence (the header of its source file) reads "not to be redistributed without explicit
+# permission", and allows it to be "downloaded, compiled, and then executed" for academic research
+# and teaching. So it is not in the image: at the first start that has the network, this fetches
+# the one release named here from its author's own address onto the user's machine, checks the
+# archive against the sha256 below, and builds it with the image's Fortran compiler into the state
+# directory, where it stays. PHENOMATON_QGRAF=off skips it. A copy of the user's own, named as a
+# program path, is used in its place and nothing is fetched.
+QGRAF_VERSION = "3.6.10"
+QGRAF_SHA256 = "6d4b5c6eb97de1942b824d80b8cb454dd77667492d0001e3bf21e761c5702194"
+QGRAF_URL = "http://qgraf.tecnico.ulisboa.pt/links/qgraf-{version}.tgz"       # served to the user "anonymous"
+QGRAF_RETRY_S = 24 * 3600
+
+
+def qgraf_dir() -> Path:
+    return Path.home() / ".cache" / "phenomaton" / f"qgraf-{QGRAF_VERSION}"
+
+
+def qgraf_built() -> Path | None:
+    exe = qgraf_dir() / "qgraf"
+    return exe if exe.is_file() and os.access(exe, os.X_OK) else None
+
+
+def qgraf_wanted() -> bool:
+    """Whether this start may fetch QGRAF: in a container, not turned off, MaRTIn in the image to
+    use it, and no QGRAF already set for it."""
+    if NATIVE or os.environ.get("PHENOMATON_QGRAF", "").strip().lower() in ("off", "0", "no", "false"):
+        return False
+    image = image_programs()
+    return bool(image.get("martin_path")) and not image.get("qgraf_path") and "qgraf_path" not in own_programs()
+
+
+def fortran() -> str | None:
+    found = shutil.which("gfortran")
+    if found:
+        return found
+    for cand in sorted(Path("/opt/conda/bin").glob("*-conda-linux-gnu-gfortran")):
+        return str(cand)
+    return None
+
+
+def fetch_qgraf(*, url: str | None = None, compiler: str | None = None, say=lambda line: print(line, file=sys.stderr, flush=True)) -> Path | None:
+    """QGRAF built in the state directory, fetching and building it if it is not there yet; None
+    where it is not wanted or could not be had. A failure is said once and not tried again for a day:
+    a start must not wait on a network that is not there."""
+    done = qgraf_built()
+    if done or not qgraf_wanted():
+        return done
+    home, mark = qgraf_dir(), qgraf_dir().with_name(f"qgraf-{QGRAF_VERSION}.failed")
+    try:
+        if time.time() - mark.stat().st_mtime < QGRAF_RETRY_S:
+            return None
+    except OSError:
+        pass
+    compiler = compiler or fortran()
+
+    def failed(why: str) -> None:
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        mark.write_text(why + "\n")
+        say(f"phenomaton: QGRAF was not set up ({why}); the MaRTIn bundles stay unavailable. It is tried again tomorrow.")
+
+    if not compiler:
+        return failed("no Fortran compiler in this image")
+    say(f"phenomaton: first start: fetching QGRAF {QGRAF_VERSION} from its author's site and building it here, for the MaRTIn "
+        "bundles. Its licence allows academic research and teaching use only; PHENOMATON_QGRAF=off skips this.")
+    import base64
+    import tarfile
+    import tempfile
+    import urllib.request
+
+    name = f"qgraf-{QGRAF_VERSION}.f08"
+    home.parent.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="qgraf-", dir=str(home.parent)))      # beside its place: the last step is a rename
+    try:
+        req = urllib.request.Request((url or QGRAF_URL).format(version=QGRAF_VERSION),
+                                     headers={"Authorization": "Basic " + base64.b64encode(b"anonymous:anonymous").decode()})
+        with urllib.request.urlopen(req, timeout=20) as answer:
+            data = answer.read(8 * 1024 * 1024 + 1)
+        if len(data) > 8 * 1024 * 1024:
+            return failed("the download is larger than QGRAF is")
+        if hashlib.sha256(data).hexdigest() != QGRAF_SHA256:
+            return failed("the download is not the release this version was checked with")
+        (work / "qgraf.tgz").write_bytes(data)
+        with tarfile.open(work / "qgraf.tgz") as tar:
+            member = next((m for m in tar.getmembers() if m.name == name and m.isfile()), None)
+            if member is None:
+                return failed("the archive holds no source file")
+            source = tar.extractfile(member).read()
+        (work / name).write_bytes(source)
+        # Its terms, kept beside the program: the commented header of the source.
+        head = source.decode("utf-8", errors="replace").splitlines()[:60]
+        (work / "LICENSE").write_text("\n".join(line[1:] for line in head if line.startswith("!")) + "\n")
+        built = subprocess.run([compiler, "-O2", "-o", "qgraf", name], cwd=work, capture_output=True, text=True, timeout=900)
+        if built.returncode != 0 or not (work / "qgraf").is_file():
+            return failed("it did not compile: " + (built.stderr.strip().splitlines() or ["no message"])[-1][:160])
+        (work / "qgraf.tgz").unlink()
+        for extra in work.glob("*.mod"):
+            extra.unlink()
+        os.chmod(work, 0o755)
+        if home.exists():
+            shutil.rmtree(home)
+        os.replace(work, home)
+        mark.unlink(missing_ok=True)
+        say(f"phenomaton: QGRAF {QGRAF_VERSION} is built in the state directory")
+        return qgraf_built()
+    except Exception as exc:
+        return failed(str(exc).splitlines()[0][:160] if str(exc) else type(exc).__name__)
+    finally:
+        if work.exists():
+            shutil.rmtree(work, ignore_errors=True)
+
+
 def bridge_config() -> None:
     """Keep the project's heptapod configuration in step with the bridge, so
     the page's tool picker offers the Mathematica bundles while it is on and
@@ -651,6 +765,14 @@ def bridge_config() -> None:
         if key in PROGRAM_PATHS and key not in mine and new.get(key) == value:
             new.pop(key)
     new.update(bridge_paths().get("heptapod") or {})
+    # QGRAF built here (fetch_qgraf): written while it is there and wanted, and taken out again
+    # when it is not and the path is still this one. One the user set is left alone.
+    ours = str(qgraf_dir() / "qgraf")
+    if not NATIVE:
+        if qgraf_built() and qgraf_wanted() and not new.get("qgraf_path"):
+            new["qgraf_path"] = ours
+        elif new.get("qgraf_path") == ours and not (qgraf_built() and qgraf_wanted()):
+            new.pop("qgraf_path")
     new.update(mine)
     if mine:
         note.parent.mkdir(parents=True, exist_ok=True)
@@ -1335,6 +1457,7 @@ def cmd_provision(args: argparse.Namespace) -> None:
     (WORK / "workspace").mkdir(exist_ok=True)
     choose_versions(parse_versions(args.toolkit_version))  # refused here, before anything is written or started
     if not NATIVE:
+        fetch_qgraf()
         bridge_config()
     sweep_derived()
     data, root_loadout = build_config(args.mode, args.agents, args.engine, args.loadout, start_versions())
@@ -1409,6 +1532,7 @@ HOME_PAGES = {
     "Sherpa": "https://sherpa-team.gitlab.io/",
     "LoopTools": "https://feynarts.de/looptools/",
     "Package-X": "https://packagex.hepforge.org/",
+    "MaRTIn": "https://gitlab.com/manstam/martin",
 }
 
 
@@ -1460,6 +1584,7 @@ def cmd_hub(args: argparse.Namespace) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(yaml.safe_dump(values, sort_keys=True))
     if not NATIVE:
+        fetch_qgraf()
         bridge_config()
     os.chdir(WORK)
     versions = start_versions()
@@ -1592,7 +1717,8 @@ def cmd_doctor(args: argparse.Namespace) -> None:
         needs = {"wolframscript_path": "the feynrules, eda and wolfram bundles", "feynrules_path": "the feynrules bundle",
                  "mg5_path": "MadGraph", "pythia_path": "Pythia", "delphes_path": "Delphes", "rivet_path": "Rivet",
                  "form_path": "FORM", "sherpa_path": "Sherpa", "looptools_path": "the loop bundles",
-                 "packagex_path": "the packagex bundle", "background_store": "the background libraries"}
+                 "packagex_path": "the packagex bundle", "martin_path": "the MaRTIn bundles",
+                 "qgraf_path": "the MaRTIn bundles", "background_store": "the background libraries"}
         for field, what in needs.items():
             value = (state or {}).get(field)
             present = bool(value) and Path(str(value)).exists()
@@ -1605,7 +1731,7 @@ def cmd_doctor(args: argparse.Namespace) -> None:
             label = {"wolframscript_path": "Mathematica", "feynrules_path": "FeynRules", "mg5_path": "MadGraph5_aMC@NLO",
                      "pythia_path": "Pythia 8", "delphes_path": "Delphes", "rivet_path": "Rivet", "form_path": "FORM",
                      "sherpa_path": "Sherpa", "looptools_path": "LoopTools", "packagex_path": "Package-X",
-                     "background_store": "Background libraries"}[field]
+                     "martin_path": "MaRTIn", "qgraf_path": "QGRAF", "background_store": "Background libraries"}[field]
             if BRIDGE and field in bridge_paths()["heptapod"]:
                 # Say what is really there: not a Mathematica in the container.
                 if field == "wolframscript_path":
@@ -1631,6 +1757,13 @@ def cmd_doctor(args: argparse.Namespace) -> None:
             elif BRIDGE and field == "feynrules_path" and not value:
                 # The launcher on the Mac decides the mounts, so that is where it is set.
                 detail = "not configured; set PHENOMATON_FEYNRULES in container.env on this Mac"
+            if field == "qgraf_path" and not NATIVE:
+                if present and str(value) == str(qgraf_dir() / "qgraf"):
+                    detail = f"{QGRAF_VERSION} \u00b7 fetched from its author's site and built here \u00b7 academic research and teaching use only"
+                elif not present and os.environ.get("PHENOMATON_QGRAF", "").strip().lower() in ("off", "0", "no", "false"):
+                    detail = "not fetched (PHENOMATON_QGRAF=off)"
+                elif not present:
+                    detail = "not set up yet; it is fetched and built at a start that has the network"
             if field == "background_store":
                 group = "Data"
             # "pick" is what the hub's Choose… opens: a program is a file, an installation a folder.

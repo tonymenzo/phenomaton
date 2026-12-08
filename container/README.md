@@ -143,6 +143,12 @@ Replace the example with your actual path. The launcher mounts the installation 
 
 Alternatively, [build a private image](#building-an-image) with `container/build.sh --wolfram` and activate it through `phenomaton shell`. Do not publish that image with the Wolfram software included.
 
+## QGRAF
+
+The two-loop MaRTIn tools (`martin_run`, `oneloop_martin`) need [QGRAF](http://cefema-gt.tecnico.ulisboa.pt/~paulo/qgraf.html). Its licence says it is "not to be redistributed without explicit permission", and that it may be downloaded, compiled and run for academic research and teaching, so the image does not contain it. At the first start that has a network connection, Phenomaton fetches QGRAF 3.6.10 from its author's site to your machine, checks the archive against a pinned sha256, builds it with the image's Fortran compiler and keeps it in the state directory (`.cache/phenomaton/qgraf-3.6.10`, with its terms beside it as `LICENSE`). The start page says when it does this, and the setup tab has a QGRAF row.
+
+Add `PHENOMATON_QGRAF=off` to `~/.config/phenomaton/container.env` to skip it; the MaRTIn bundles are then not offered. Use it only for work its licence allows. If the download or the build fails (a compute node with no network, say), Phenomaton says so once and tries again a day later.
+
 ## Extending
 
 ### Add a toolkit
@@ -192,7 +198,7 @@ Everything you may edit by hand is in `~/.config/phenomaton/`. Create the direct
 
 | File | Edit it to | Also written by |
 |---|---|---|
-| `container.env` | choose an image or runtime, [mount a program of your own](#use-a-local-program-build), or point the [Mathematica bridge](#mathematica) at your installation | nothing |
+| `container.env` | choose an image or runtime, [mount a program of your own](#use-a-local-program-build), point the [Mathematica bridge](#mathematica) at your installation, or turn off the [QGRAF download](#qgraf) | nothing |
 | `paths.yaml` | name your physics programs for **This machine** | the **setup** tab |
 | `native.env` | name the Python and toolkit for **This machine** when they are not found | the start page's **Python** row |
 | `app.env` | keep earlier images (`PHENOMATON_KEEP_IMAGES=1`) | the start page's **Updates** row |

@@ -1,5 +1,24 @@
 # Changelog
 
+## phenomaton 0.13.16
+
+Added
+- QGRAF, for the two-loop MaRTIn bundles (`martin_run`, `oneloop_martin`), which had no way to run
+  in the image. Its licence forbids redistribution and allows each user to download, compile and
+  run it for academic research and teaching, so it is not in the image: at the first start with a
+  network connection the image fetches QGRAF 3.6.10 from its author's site, checks it against a
+  pinned sha256 and builds it in the state directory (about five seconds), where it stays. The
+  start page says so, with its terms of use; the setup tab has a QGRAF row and a MaRTIn row.
+  `PHENOMATON_QGRAF=off` in `container.env` skips it. A failure is said once and tried again a day
+  later.
+
+Changed
+- The agent holds every HEPTAPOD bundle. The loadout was a chosen subset, which left out ten
+  bundles: `eft` (Wilson coefficients and SMEFTsim cards), `llp` (forward fluxes and
+  decay-in-volume yields), `bsm`, `units`, `frgen`, `reverse`, `sherpa`, `sherpa_cpp`, and `arxiv`
+  and `figures`, whose tools it already had through `literature`. An agent is still shown only the
+  bundles that can run where it is.
+
 ## phenomaton 0.13.15
 
 Changed

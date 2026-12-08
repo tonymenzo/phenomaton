@@ -10,6 +10,8 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[1]
 LOADOUTS = ROOT / ".toolbase" / "loadouts"
 LOOP = {"oneloop", "oneloop_martin", "looptools", "packagex", "martin", "martin_run"}
+# The bundles the default took in at 0.13.16, when it became every bundle heptapod has.
+LATER = {"units", "reverse", "arxiv", "figures", "bsm", "sherpa", "sherpa_cpp", "llp", "eft", "frgen"}
 
 
 def bundles(loadout):
@@ -45,10 +47,13 @@ def test_a_projects_copy_follows_the_toolkit_unless_the_user_changed_it(tmp_path
     monkeypatch.setattr(session, "KIT", ROOT)
     shipped = (LOADOUTS / "phenomaton.yaml").read_text()
     earlier = yaml.safe_load(shipped)
-    earlier["toolkits"]["heptapod"]["bundles"] = [b for b in earlier["toolkits"]["heptapod"]["bundles"] if b not in LOOP]
+    held = earlier["toolkits"]["heptapod"]["bundles"]
+    earlier["toolkits"]["heptapod"]["bundles"] = [b for b in held if b not in LOOP | LATER]
+    with_loops = yaml.safe_load(shipped)
+    with_loops["toolkits"]["heptapod"]["bundles"] = [b for b in held if b not in LATER]
     assert session.grant_digest(yaml.safe_dump(earlier)) in session.SHIPPED_GRANTS["phenomaton.yaml"]     # 0.13.9's default
     (project / "phenomaton.yaml").write_text(yaml.safe_dump(earlier))
-    (project / "phenomaton-oneloop.yaml").write_text(shipped)                       # 0.13.9's one-loop loadout granted this
+    (project / "phenomaton-oneloop.yaml").write_text(yaml.safe_dump(with_loops))    # 0.13.9's one-loop loadout granted this
     mine = yaml.safe_load(shipped)
     mine["toolkits"]["heptapod"]["bundles"] = ["pdg", "mg5"]
     (project / "phenomaton-solo.yaml").write_text(yaml.safe_dump(mine))             # the user's own cut of a shipped name
