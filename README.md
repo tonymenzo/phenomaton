@@ -6,9 +6,9 @@
   &nbsp;<strong>Phenomaton</strong>
 </h1>
 
-***Phenomaton*** turns coding agents into particle phenomenologists.
+***Phenomaton*** is a research system for agent-driven particle phenomenology.
 
-The system brings together high-energy physics tools (built on existing HEP software and served via MCP), domain-specific instructions (via skills), and agent orchestration to form a provider-agnostic *scientific harness*. These components condition agents to reliably compose validated tools into phenomenological investigations, with enough structure to make established calculations predictable and enough freedom to develop approaches that haven't been fully prescribed.
+Its architecture combines high-energy physics tools (built on existing HEP software and served via MCP), domain-specific instructions (via skills), and agent orchestration to form a provider-agnostic *scientific harness*. These components condition agents to reliably compose validated tools into phenomenological investigations, with enough structure to make established calculations predictable and enough freedom to develop approaches that haven't been fully prescribed.
 
 [HEPTAPOD](https://github.com/tonymenzo/heptapod) supplies the scientific toolkit, [ToolBase](https://github.com/alexr314/toolbase) serves tools and skills, and [Hylo](https://github.com/tonymenzo/hylo) provides the higher-order harness through which agents can dynamically acquire and grant tools/skills, spawn other agents, and coordinate their work. [ToolTrace](https://github.com/tonymenzo/tooltrace) records the agent interactions, tool calls, and computational artifacts.
 
