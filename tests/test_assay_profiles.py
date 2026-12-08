@@ -51,6 +51,8 @@ def test_a_projects_copy_follows_the_toolkit_unless_the_user_changed_it(tmp_path
     earlier["toolkits"]["heptapod"]["bundles"] = [b for b in held if b not in LOOP | LATER]
     with_loops = yaml.safe_load(shipped)
     with_loops["toolkits"]["heptapod"]["bundles"] = [b for b in held if b not in LATER]
+    for old in (earlier, with_loops):                # both had the forward run-card skill off, until 0.13.17
+        old["toolkits"]["heptapod"]["skills"]["disabled"] = ["pythia_forward_run_cards", "setup"]
     assert session.grant_digest(yaml.safe_dump(earlier)) in session.SHIPPED_GRANTS["phenomaton.yaml"]     # 0.13.9's default
     (project / "phenomaton.yaml").write_text(yaml.safe_dump(earlier))
     (project / "phenomaton-oneloop.yaml").write_text(yaml.safe_dump(with_loops))    # 0.13.9's one-loop loadout granted this

@@ -80,7 +80,7 @@ def test_it_is_fetched_checked_built_and_kept(session, served, tmp_path, monkeyp
     assert served["asked"][0][0] == f"/links/qgraf-{session.QGRAF_VERSION}.tgz" and served["asked"][0][1].startswith("Basic ")
     assert "not to be redistributed" in (exe.parent / "LICENSE").read_text()       # its terms are kept beside it
     assert sorted(p.name for p in exe.parent.iterdir()) == ["LICENSE", "qgraf", f"qgraf-{session.QGRAF_VERSION}.f08"]
-    assert "academic research and teaching" in said[0] and "PHENOMATON_QGRAF=off" in said[0]
+    assert "academic use only" in said[0] and len(said[0]) - len("phenomaton: ") <= 90     # the app shows 90 characters
     # there already: nothing is asked for again
     assert session.fetch_qgraf(url=served["url"], compiler=_compiler(tmp_path), say=said.append) == exe
     assert len(served["asked"]) == 1
@@ -118,3 +118,34 @@ def test_it_is_not_fetched_when_turned_off_or_not_needed(session, served, tmp_pa
     monkeypatch.setattr(session, "NATIVE", True)
     assert session.fetch_qgraf(url=served["url"], compiler=_compiler(tmp_path)) is None
     assert served["asked"] == []
+
+
+def test_a_path_of_another_machine_gives_way_to_the_one_built_here(session, tmp_path, monkeypatch):
+    """A project used earlier on the machine itself holds that machine's QGRAF, which is not in the
+    container: it is set aside for the one built here, and one that does exist here is kept."""
+    import json
+    import yaml
+    work = tmp_path / "work"
+    config = work / ".toolbase" / "config" / "heptapod.yaml"
+    config.parent.mkdir(parents=True)
+    monkeypatch.setattr(session, "WORK", work)
+    monkeypatch.setattr(session, "BRIDGE", False)
+    monkeypatch.setattr(session, "bridge_paths", lambda: {})
+    ours = session.qgraf_dir() / "qgraf"
+    ours.parent.mkdir(parents=True)
+    ours.write_text("#!/bin/sh\n")
+    ours.chmod(0o755)
+    config.write_text(yaml.safe_dump({"qgraf_path": "/Users/someone/qgraf-3.4.2/qgraf", "background_store": "/Users/someone/store"}))
+    session.bridge_config()
+    assert yaml.safe_load(config.read_text()) == {"qgraf_path": str(ours), "background_store": "/Users/someone/store"}
+    assert json.loads((config.parent / ".phenomaton-host-paths.json").read_text()) == {"qgraf_path": "/Users/someone/qgraf-3.4.2/qgraf"}
+    mine = tmp_path / "qgraf"
+    mine.write_text("")
+    config.write_text(yaml.safe_dump({"qgraf_path": str(mine)}))
+    session.bridge_config()
+    assert yaml.safe_load(config.read_text()) == {"qgraf_path": str(mine)}
+    # not built here: the other machine's path is left as it was
+    ours.unlink()
+    config.write_text(yaml.safe_dump({"qgraf_path": "/Users/someone/qgraf-3.4.2/qgraf"}))
+    session.bridge_config()
+    assert yaml.safe_load(config.read_text()) == {"qgraf_path": "/Users/someone/qgraf-3.4.2/qgraf"}
