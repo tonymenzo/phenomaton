@@ -37,8 +37,8 @@ There are two ready-made briefs.
 It may hand its independent pieces (one model, one experiment, one channel) to workers of its own, each returning its own record and check.
 Divide a decay table by parent, not by step.
 
-**Tools and models.** Grant each helper what its work needs, from the profiles in `phenomaton__tools`.
-Always include the `phenomaton` toolkit, which serves the procedure skills, and never grant the whole ceiling.
+**Tools and models.** Grant each helper the bundles its work needs, chosen as `phenomaton__tools` says.
+Always include the `phenomaton` toolkit, which serves the procedure skills, and never grant a helper everything you hold.
 A helper that holds a subproblem across stages gets each stage's bundles when that stage begins.
 A grant only adds, so earlier grants stay.
 When a helper asks with `RequestToolkits`, grant what its step justifies if you hold it.

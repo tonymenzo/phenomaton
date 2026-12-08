@@ -1,6 +1,6 @@
 ---
 name: phenomaton__tools
-description: The loadouts (phenomaton, phenomaton-solo), the bundles each kind of work needs, and the rules for granting them to yourself or a helper.
+description: The loadouts (phenomaton, phenomaton-solo), how to choose bundles from the descriptions in your prompt, and the rules for granting them to yourself or a helper.
 ---
 
 # Choosing tools
@@ -9,28 +9,25 @@ There are two loadouts.
 - `phenomaton` is the default. It holds the loop bundles too (`oneloop`, `oneloop_martin`, `looptools`, `packagex`, `martin` and `martin_run`), for loop-induced decays, indirect observables and running couplings. They are served where Mathematica is set up.
 - `phenomaton-solo` is the default without the delegation skill, for an agent that works alone.
 
-On hylo, the root's loadout is the ceiling for every grant.
+Your prompt lists the bundles you hold, each with a line on what it is for.
+That list is how you choose, and `ToolCatalog(toolkit="heptapod")` gives each tool in a bundle.
+You can grant only the bundles you hold, to yourself or to a helper.
+Never grant all of them at once.
 
-`ToolCatalog` lists the toolkits you hold and their bundles.
+`GrantToolkits` adds to your own grant with `child="self"`, or to a live helper's.
 `Spawn` with `toolkits` grants a new helper its tools.
-`GrantToolkits` adds to a live helper's grant, or to your own with `child="self"`.
-The skills of a newly granted toolkit reach the helper at its next turn.
 A helper that lacks a tool asks for it with `RequestToolkits`.
 Every grant, whether to a helper or to yourself, includes the `phenomaton` toolkit, which alone serves the procedure skills.
-No grant is ever the whole ceiling.
-A grant follows the work its holder is doing now.
-At the start of each stage, grant the bundles that stage needs.
-Combine the profiles below only for kinds of work that are under way at the same time.
-Grant a later stage's bundles when that stage begins, never earlier.
+The skills of a newly granted toolkit reach the helper at its next turn.
+
+Before doing a calculation by hand or writing a script, check the descriptions of the bundles you hold for tools that cover it.
+Grant yourself the bundles containing the tools you need for the current request or step.
+A narrow request takes a few bundles.
+Combine bundles for different kinds of work only when that work is under way at the same time.
+Grant bundles for later work when that work begins.
 A grant only adds, so earlier grants stay.
 A grant made during a turn is callable from the next turn.
-
-| Work | HEPTAPOD bundles |
-|---|---|
-| Build | `feynrules`, `ufo`, `processes`, `process_validation`, `nda`, `ufoform`, `form`, `algebra`, `eda`, `wolfram`, `mg5`, `jobs`, `pdg`, `logging` |
-| Decay table | `ufo`, `processes`, `process_validation`, `nda`, `hadrons`, `ufoform`, `mg5`, `jobs`, `pdg`, `literature`, `inspire`, `logging` |
-| Constrain | `hadrons`, `literature`, `inspire`, `hepdata`, `pdg`, `logging` |
-| Sensitivity | `mg5`, `jobs`, `event_gen`, `events`, `pythia`, `pythia_cpp`, `analysis`, `truth`, `selection`, `experiment`, `screen`, `delphes`, `rivet`, `pdg`, `inspire`, `hepdata`, `logging` |
+Wait until then to use the tool rather than replacing it with a calculation by hand.
 
 Add the loop bundles to the grant of whoever computes a loop-induced width or an indirect observable.
 `CheckConstraints` and the note's tools (`InitNote`, `BuildNote`) make up the `phenomaton` writeup bundle.
