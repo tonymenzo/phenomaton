@@ -5,8 +5,8 @@
 #   hylo: the ceiling of the duo and team presets (hylo/*-duo.yaml, hylo/*-team.yaml)
 #   tb connect claude-code --loadout phenomaton
 versions:
-  heptapod: 3.15.1
-  phenomaton: 0.13.17
+  heptapod: 3.16.0
+  phenomaton: 0.13.18
 toolkits:
   heptapod:
     bundles:
@@ -55,6 +55,8 @@ toolkits:
     - llp
     - eft
     - frgen
+    - diagrams
+    - qgraf
     skills:
       disabled:
       - setup                      # installs and registers external software; never part of a run

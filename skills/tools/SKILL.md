@@ -30,5 +30,7 @@ A grant made during a turn is callable from the next turn.
 Wait until then to use the tool rather than replacing it with a calculation by hand.
 
 Add the loop bundles to the grant of whoever computes a loop-induced width or an indirect observable.
+Add `diagrams` to the grant of whoever draws Feynman diagrams for a reply or a note.
+`DrawDiagrams` given a MadGraph process draws that run's own diagrams, with MadGraph's numbering.
 `CheckConstraints` and the note's tools (`InitNote`, `BuildNote`) make up the `phenomaton` writeup bundle.
 `BuildFigures`, which executes the note's figures notebook, is its figures bundle.
