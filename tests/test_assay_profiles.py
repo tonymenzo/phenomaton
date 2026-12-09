@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 LOADOUTS = ROOT / ".toolbase" / "loadouts"
 LOOP = {"oneloop", "oneloop_martin", "looptools", "packagex", "martin", "martin_run"}
 # The bundles the default took in at 0.13.16, when it became every bundle heptapod has.
-LATER = {"units", "reverse", "arxiv", "figures", "bsm", "sherpa", "sherpa_cpp", "llp", "eft", "frgen"}
+LATER = {"units", "reverse", "arxiv", "figures", "bsm", "sherpa", "sherpa_cpp", "llp", "eft", "frgen",
+         "diagrams", "qgraf"}                    # and the two heptapod 3.16.0 added
 
 
 def bundles(loadout):

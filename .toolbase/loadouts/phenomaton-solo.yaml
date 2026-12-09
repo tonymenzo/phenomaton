@@ -2,8 +2,8 @@
 # The default loadout's bundles and every procedure skill but delegation, which only an agent with
 # helpers or a parent needs.
 versions:
-  heptapod: 3.15.1
-  phenomaton: 0.13.17
+  heptapod: 3.16.0
+  phenomaton: 0.13.18
 toolkits:
   heptapod:
     bundles:
@@ -52,6 +52,8 @@ toolkits:
     - llp
     - eft
     - frgen
+    - diagrams
+    - qgraf
     skills:
       disabled:
       - setup

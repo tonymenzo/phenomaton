@@ -1,6 +1,24 @@
 # Changelog
 
-## phenomaton 0.13.17
+## phenomaton 0.13.18
+
+Added
+- The `diagrams` and `qgraf` bundles of heptapod 3.16.0, in both loadouts. `DrawDiagrams` typesets
+  the Feynman diagrams of a process with TikZ-Feynman (PDF, SVG and editable TikZ source), from
+  QGRAF, from MadGraph's own diagrams with MadGraph's numbering, or from FeynGraph;
+  `RandomDiagram` draws one at random from a seed; `GenerateDiagrams` and `CountDiagrams` run QGRAF
+  on any UFO model at any number of loops. Existing projects pick the bundles up at their next
+  start.
+
+Fixed
+- MaRTIn could not run in the image: its makefile times FORM with the shell's `time`, which the
+  image's `/bin/sh` (dash) does not have, so every diagram failed with "Error 127". heptapod 3.16.0
+  runs the makefile under bash. FORM was in the image all along.
+
+Changed
+- heptapod 3.16.0. `VisualizeDiagramsTool` is gone from the `nda` bundle; `DrawDiagrams` does its
+  work.
+
 
 Fixed
 - A project used earlier on the machine itself could hold that machine's `qgraf_path`, which does

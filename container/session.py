@@ -307,8 +307,9 @@ def pin_versions(base: str, versions: dict | None) -> str:
 SHIPPED_GRANTS = {
     "phenomaton.yaml": {"ddb6db83b01b96f7", "e8c8d4d1d8e2be42", "44d6297e302d96e6", "25b13145c8a9912b",
                         "af6cea174f4a98df", "5c7d9c0d7f8f8b39", "680c334bbb3655e9", "54f5a8d735844df7",
-                        "c32adc6c4fb7324b", "539d6c274ede9c0e"},
-    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf", "4bc86cf7eb80eaf0", "ad1d4c929a52869d"},
+                        "c32adc6c4fb7324b", "539d6c274ede9c0e", "c491495f7a875b39"},
+    "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf", "4bc86cf7eb80eaf0", "ad1d4c929a52869d",
+                             "3daf4cfc650ab961"},
     "phenomaton-oneloop.yaml": {"bc0624af2dc19716", "54f5a8d735844df7"},      # retired in 0.13.10: its bundles are in the default
 }
 
@@ -1719,7 +1720,7 @@ def cmd_doctor(args: argparse.Namespace) -> None:
                  "mg5_path": "MadGraph", "pythia_path": "Pythia", "delphes_path": "Delphes", "rivet_path": "Rivet",
                  "form_path": "FORM", "sherpa_path": "Sherpa", "looptools_path": "the loop bundles",
                  "packagex_path": "the packagex bundle", "martin_path": "the MaRTIn bundles",
-                 "qgraf_path": "the MaRTIn bundles", "background_store": "the background libraries"}
+                 "qgraf_path": "the MaRTIn and qgraf bundles", "background_store": "the background libraries"}
         for field, what in needs.items():
             value = (state or {}).get(field)
             present = bool(value) and Path(str(value)).exists()
