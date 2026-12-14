@@ -5,7 +5,7 @@
     fig, ax = plt.subplots()
     ...
     figures.exclusions(ax, '../records/constraints', 'm_Zp_GeV', 'g_BL')   # the constraint entries' bounds
-    figures.save(fig, 'figures/exclusion')         # exclusion.pdf and exclusion.png
+    figures.save(fig, 'figs/exclusion')            # exclusion.pdf and exclusion.png
 
 The style keeps matplotlib's default font for text and for mathematics: `$m_{Z'}$ [TeV]` is TeX, parsed by
 mathtext and set in the same font, with no LaTeX installed. `save` writes a vector PDF for the note and a PNG to
@@ -150,6 +150,7 @@ def save(fig, path, loc='auto', formats=('pdf', 'png'), mark=False):
         print(f'phenomaton.figures: {Path(path).name}: smallest text is {small:.1f} pt at the figure\'s own size '
               f'(at least {MIN_PT} pt reads in print); enlarge it or draw the figure smaller', file=sys.stderr)
     path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     out = []
     for fmt in formats:
         p = path.with_suffix('.' + fmt)

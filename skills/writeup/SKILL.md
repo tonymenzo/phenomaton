@@ -1,6 +1,6 @@
 ---
 name: phenomaton__writeup
-description: The Phenomaton note, which reports an assay and is the manual to its directory. InitNote starts it. note.json carries the question, answer, overview, what is still to check, findings and records. The sections carry the body in LaTeX. The constraint entries and the decay table are rendered from their files, and BuildNote checks and builds the note.
+description: The Phenomaton note, which reports an assay and is the manual to its directory. InitNote starts it. The note directory shows note.pdf, note.tex and figs/, with everything else in meta/. note.json carries the question, answer, overview, what is still to check, findings and records. The sections carry the body in LaTeX. The constraint entries and the decay table are rendered from their files, and BuildNote checks and builds the note.
 ---
 
 # Write-up
@@ -88,13 +88,22 @@ If a problem is in a field the reader may not edit, such as a constraint entry, 
 Resolve every number the read reports before delivery, either by correcting the text from the record or by rerunning the step that produced it.
 Put any number that can't be resolved in the open issues, and build the note again.
 
+**The directory.** The note directory shows a reader three things, `note.pdf`, `note.tex` and `figs/`.
+Everything else is in its `meta/` directory.
+That holds `note.json`, `sections/`, `figures.py` with its notebook, the files the build leaves, and every working file of yours, such as a reader's report, a check or a helper script.
+Put nothing else beside `note.pdf`.
+`note.tex` is the build's, with the sections set in it, so edit the files in `meta/` and never `note.tex`.
+An earlier note that keeps these files beside `note.tex` still builds as it is.
+
 **Building it.**
-1. `InitNote` writes `note.json` and one file per section under `sections/`, each saying what it holds. Rename, merge or drop sections as the work needs.
+1. `InitNote` writes `meta/note.json`, one file per section under `meta/sections/`, each saying what it holds, and an empty `figs/`. Rename, merge or drop sections as the work needs.
    A section marked `"appendix": true` is set in the appendix. Use it for detail the main text points to (selection inputs, background arithmetic, scans). Keep requested calculations in the note this way rather than moving them out.
    A run-in heading (`\paragraph{...}`) ends with a colon, not a period.
 2. Fill in `note.json` and the sections. A section file has no preamble or bibliography. Cite with `\cite{key}` from `references`, and use the class's units (`\GeV`, `\TeV`, `\invfb`, `\BR`).
    Cite the source behind each result that the punchline, the answer table and the main figure rest on. Cite it once, where the result is established, not on every repetition.
    Cite the call the result came from, not earlier attempts. Put the calls of one tool behind one result together in one `\cite`, which the build sets as one entry.
+   A result a tool computed cites that tool call, even when a script then read, combined or plotted it. Cite the call and the script together in one `\cite`, the call first.
+   A script alone is the citation only for a step no tool does.
    A note with a trace cites the tool calls its results came from, and the build stops if it cites none.
    Cite a result by the file it is in, as `\cite{file:<path>}` with the path from the sandbox. The build finds what wrote the file, whichever agent did, from the tool call, or else the script or the edit.
    You can also cite a tool's result as `\cite{call:<id>}`, with the id the tool result ends with (`[toolbase call <id>]`), and a script as `\cite{script:<path>}`.
@@ -128,11 +137,12 @@ Each figure makes one point, and its caption states that point first.
 - Give the axes units. Put a quantity that spans decades on a log scale. Draw a quantity over its whole range, with today's bound and the reach on the same axes.
 - Put figures and tables at the tops of pages (`[t]`, or no option), each after the paragraph that first refers to it, spread through the text rather than stacked.
 
-The figures come from `note/figures.py`, a script with one cell per figure in the note's order (`# %%`).
+The figures come from `note/meta/figures.py`, a script with one cell per figure in the note's order (`# %%`).
 Above each figure's cell, a `# %% [markdown]` cell says what the figure shows and which records it reads.
 The script reads records only, and simulates nothing.
-`BuildFigures` executes it into `note/figures.ipynb`, which the reader opens to inspect every figure.
+`BuildFigures` executes it from the note directory into `note/meta/figures.ipynb`, which the reader opens to inspect every figure.
 `BuildNote` checks that each figure in the note comes from it.
-Use `phenomaton.figures` in it, calling `use()` and then `save(fig, 'figures/<name>')`.
+Use `phenomaton.figures` in it, calling `use()` and then `save(fig, 'figs/<name>')`, and include the figure in a section as `figs/<name>`.
+`figs/` holds only the figures the note shows.
 `exclusions(ax, '../records/constraints', x, y)` fills each entry's excluded region from its data.
 Look at every PNG before building.

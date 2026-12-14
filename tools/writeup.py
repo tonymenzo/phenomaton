@@ -29,15 +29,17 @@ def _inside(base_directory: str, rel_or_abs: str) -> Optional[str]:
 
 class InitNoteTool(BaseTool):
     r"""
-    Start an assay's note: write note.json and a suggested section file for each part of the plan, each
-    saying what it usually holds. BuildNote typesets the rest from note.json, the same in every note: the
+    Start an assay's note: write meta/note.json and a suggested section file for each part of the plan under
+    meta/sections/, each saying what it usually holds, and make figs/ for the figures. The note directory shows a
+    reader only note.tex, note.pdf and figs/; note.json, the sections, figures.py and any working file of yours
+    (a reader's report, a helper script) go in its meta/. BuildNote typesets the rest from note.json, the same in every note: the
     masthead, the overview box opened by the punchline, the Summary's table of results and open issues, the
     appendix of provenance and records, and the references. The body is yours: rename, merge, split, reorder
     or add sections; the build writes each file's heading from its title in note.json, so a file opens with its text
     and uses \subsection (or \section only for a further top-level section); add packages and macros in note.json.
 
     Input:
-        note_dir: The note directory to create, relative to base_directory, the assay's note directory (assays/<name>/note), not a bare note/.
+        note_dir: The note directory to create, relative to base_directory, the note directory of the study it reports (<study>/note), not a bare note/.
         plan: The assay's stages in order, from Build, Constrain, Sensitivity.
         assay_id: The assay's id.
         kind: The assay's mode (assay for a full assay, catalogue), or a single stage's name.
@@ -69,8 +71,9 @@ class InitNoteTool(BaseTool):
 
 class BuildNoteTool(BaseTool):
     """
-    Check and build an assay's note: validate note.json and the section files, write note.tex with the
-    Phenomaton layout, compile it, and read the log. It stops only for what would break the note: a plan
+    Check and build an assay's note: validate meta/note.json and the section files, write note.tex with the
+    Phenomaton layout (the sections set in it), compile it to note.pdf, and read the log. The class, the logo,
+    LaTeX's own files and the preview go in meta/. An error in a section is reported at that file's own line. It stops only for what would break the note: a plan
     step without a finding, a finding whose record is not in the records table, a record path that does
     not exist, placeholder text, a text field with unescaped % & # _ ^ outside math, a preamble in a section
     file, a package that would change the layout, a LaTeX error, or an undefined reference or citation.
@@ -81,16 +84,17 @@ class BuildNoteTool(BaseTool):
     prepared_with counts only when neither exists. The report's prepared_with says which was used.
     The tools and toolkit versions come from the run's toolbase trace when one is found (the run record's
     trace, else TOOLBASE_TRACE_DIR, else note.json's "trace"), and provenance.tools is then ignored. Cite the
-    tool call behind each result the punchline, the answer table and the main figure rest on as
-    \\cite{call:<id>}, with the id the tool's result ends with ([toolbase call <id>]), where the result is
-    established; the build typesets each cited call in the references as a box with its tool, version,
+    tool call behind each result the punchline, the answer table and the main figure rest on, as
+    \\cite{file:<path>} for the file the tool wrote or \\cite{call:<id>} with the id the tool's result ends with
+    ([toolbase call <id>]), where the result is established; the build typesets each cited call in the references as a box with its tool, version,
     agent, arguments and output files, fails on an id the trace does not hold, and advises when a cited
     output has changed since the call. note.json's cite_args, {tool: [argument names]}, picks the arguments
     a box shows. A result a script of the run computed is cited as \\cite{script:<path>}, the path from the
-    sandbox; its box gives the script's hash and the command that last ran it.
+    sandbox; its box gives the script's hash and the command that last ran it. A script that works on a tool's
+    output is cited together with the call that made that output, in one \\cite.
 
     Input:
-        note_dir: The note directory (holding note.json), relative to base_directory.
+        note_dir: The note directory (holding meta/note.json), relative to base_directory.
         root: The directory record paths are relative to, relative to base_directory (default: the note
             directory's parent, the assay directory).
         check_only: Validate without compiling.
@@ -99,7 +103,7 @@ class BuildNoteTool(BaseTool):
         prepared_with with its source, trace with its directories, call count and the calls cited).
     """
 
-    note_dir: str = RuntimeField(description="Note directory holding note.json, relative to base_directory")
+    note_dir: str = RuntimeField(description="Note directory (holding meta/note.json), relative to base_directory")
     root: Optional[str] = RuntimeField(default=None, description="Directory record paths are relative to")
     check_only: Optional[bool] = RuntimeField(default=False, description="Validate without compiling")
     base_directory: str = StateField(description="Base sandbox directory")
@@ -173,14 +177,15 @@ class CheckConstraintsTool(BaseTool):
 
 class BuildFiguresTool(BaseTool):
     """
-    Build a note's figures notebook: execute note/figures.py, a script with one cell per figure (cells marked
+    Build a note's figures notebook: execute note/meta/figures.py, a script with one cell per figure (cells marked
     `# %%`, with a `# %% [markdown]` cell above each saying what the figure shows and which records it reads),
-    and write note/figures.ipynb beside it with each cell's output and figures. It runs in its own process, from
-    the script's directory, with matplotlib, numpy and phenomaton importable; the cells read records only and
+    and write figures.ipynb beside it with each cell's output and figures. It runs in its own process, from
+    the note directory (so a cell saves to figs/ and reads ../records), with matplotlib, numpy and phenomaton
+    importable; the cells read records only and
     simulate nothing. BuildNote checks that each figure in the note comes from a cell of this notebook.
 
     Input:
-        script: The figures script, relative to base_directory (usually <assay>/note/figures.py).
+        script: The figures script, relative to base_directory (usually <study>/note/meta/figures.py).
 
     Output (JSON): ok, the notebook path, the number of figures, the error of the first failing cell, and the
         legibility warnings `phenomaton.figures.save` printed.
@@ -200,7 +205,7 @@ class BuildFiguresTool(BaseTool):
                    MPLBACKEND='Agg')
         try:
             r = subprocess.run([sys.executable, '-m', 'phenomaton.notebook', 'build', s], capture_output=True,
-                               text=True, timeout=900, env=env, cwd=os.path.dirname(s))
+                               text=True, timeout=900, env=env, cwd=os.path.dirname(s))  # the build picks its own directory
         except subprocess.TimeoutExpired:
             return self.format_error(error="Timeout", reason="the figures took more than 15 minutes; they should "
                                                              "read records only")

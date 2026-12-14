@@ -51,7 +51,7 @@ When you share the work with helpers, `phenomaton__delegation` covers the briefs
 
 ## The assay directory
 
-The assay is its directory, `assays/<name>/`.
+The assay is its directory, the investigation's own directory at the top of the working directory.
 Every result lives in it, written by a tool or by a script kept beside the result, and the note cites each result by its path.
 The layout below is the usual one.
 Change it if the work needs to.

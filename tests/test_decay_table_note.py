@@ -39,9 +39,9 @@ def _assay(tmp_path, write=True):
     if write:
         (t / 'decay-table.tex').write_text(MAIN)
         (t / 'decay-table-appendix.tex').write_text(APPENDIX)
-    n = json.loads((d / 'note/note.json').read_text())
+    n = json.loads((d / 'note/meta/note.json').read_text())
     n['sections'][0]['decay_table'] = 'tables/decay-table'
-    (d / 'note/note.json').write_text(json.dumps(n))
+    (d / 'note/meta/note.json').write_text(json.dumps(n))
     return d
 
 

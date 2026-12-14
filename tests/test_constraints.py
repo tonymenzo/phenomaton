@@ -46,11 +46,11 @@ def _assay(tmp_path, entries):
         if e.get('source', {}).get('file') == 'external/search.txt' and 'sha256' not in e['source']:
             e['source']['sha256'] = sha
         (d / 'records/constraints' / f'{i}.json').write_text(json.dumps(e))
-    n = json.loads((d / 'note/note.json').read_text())
+    n = json.loads((d / 'note/meta/note.json').read_text())
     n['sections'].append({'type': n['assay']['plan'][0], 'title': 'Existing constraints',
                           'constraints': 'records/constraints'})
     n['references'].append({'key': 'cms', 'text': 'CMS Collaboration.'})
-    (d / 'note/note.json').write_text(json.dumps(n))
+    (d / 'note/meta/note.json').write_text(json.dumps(n))
     return d
 
 

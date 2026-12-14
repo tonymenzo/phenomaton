@@ -123,11 +123,64 @@ def test_the_body_is_the_authors(tmp_path):
 
 def test_init_suggests_each_types_sections(tmp_path):
     d = tmp_path / 'n'
-    note.init(d, ['Build', 'Constrain', 'Sensitivity'], 'toy')
-    titles = [s['title'] for s in json.loads((d / 'note.json').read_text())['sections']]
+    made = note.init(d, ['Build', 'Constrain', 'Sensitivity'], 'toy')
+    titles = [s['title'] for s in json.loads((d / 'meta/note.json').read_text())['sections']]
     assert titles == ['Model', 'NDA estimates', 'Widths and production', 'Existing constraints',
                       'Simulation and event selection', 'Results']
-    assert (d / 'sections/summary.tex').exists()
+    assert (d / 'meta/sections/summary.tex').exists()
+    # A reader's view of the note directory: the figures, and later note.tex and note.pdf; the rest is in meta/.
+    assert sorted(x.name for x in d.iterdir()) == ['figs', 'meta']
+    assert made['sections'][0] == 'meta/sections/model.tex' and made['figures'] == 'figs/'
+    with pytest.raises(FileExistsError):
+        note.init(d, ['Build'], 'toy')
+
+
+SKILL_EXAMPLE = ROOT / 'skills/writeup/examples/leptoquark'
+
+
+def _skill_example(tmp_path):
+    d = tmp_path / 'lq'
+    shutil.copytree(SKILL_EXAMPLE, d, ignore=shutil.ignore_patterns(
+        'note.tex', 'note.pdf', '*.aux', '*.log', '*.fls', '*.fdb_latexmk', '*.out', '*.toc', '*.cls', 'logo.pdf',
+        'note-p1.png'))
+    return d / 'note'
+
+
+@pytest.mark.skipif(not shutil.which('latexmk'), reason='latexmk not installed')
+def test_a_built_note_shows_the_source_the_pdf_and_the_figures(tmp_path):
+    d = _skill_example(tmp_path)
+    out = note.build(d, preview=bool(shutil.which('pdftoppm')))
+    assert out['ok'], out
+    assert sorted(x.name for x in d.iterdir() if not x.name.startswith('.')) == ['figs', 'meta', 'note.pdf', 'note.tex']
+    assert out['pdf'] == str(d / 'note.pdf')
+    if shutil.which('pdftoppm'):
+        assert out['preview'] == str(d / 'meta/note-p1.png')
+    # note.tex reads as the whole note: the sections are set in it, and the class and logo come from meta/.
+    tex = (d / 'note.tex').read_text()
+    assert r'\documentclass{meta/phenomaton-note}' in tex and r'\input{meta/sections' not in tex
+    assert (d / 'meta/sections/model.tex').read_text().strip() in tex
+    # The meta directory names the same note, and the build is repeatable.
+    assert note.layout(d / 'meta') == (d, d / 'meta')
+    assert note.build(d / 'meta', preview=False)['ok']
+
+
+@pytest.mark.skipif(not shutil.which('latexmk'), reason='latexmk not installed')
+def test_an_error_in_a_section_is_reported_at_its_own_line(tmp_path):
+    d = _skill_example(tmp_path)
+    f = d / 'meta/sections/decays.tex'
+    f.write_text(f.read_text().rstrip('\n') + '\n\nA bad \\undefinedmacro here.\n')
+    line = len(f.read_text().splitlines())
+    out = note.build(d, preview=False)
+    assert not out['ok'] and out['errors'][0].startswith(f'meta/sections/decays.tex:{line}: Undefined control sequence')
+
+
+def test_the_figures_script_runs_from_the_note_directory(tmp_path):
+    from phenomaton import notebook
+    d = _skill_example(tmp_path)
+    shutil.rmtree(d / 'figs')
+    r = notebook.build(d / 'meta/figures.py')
+    assert r['ok'] and r['notebook'] == str((d / 'meta/figures.ipynb').resolve())
+    assert (d / 'figs/width.pdf').is_file() and not (d / 'meta/figs').exists()
 
 
 @pytest.mark.skipif(not shutil.which('latexmk'), reason='latexmk not installed')
