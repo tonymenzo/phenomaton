@@ -16,6 +16,12 @@ Take each input from a source.
 Use MadGraph, Pythia and Delphes when the request needs simulation to check the estimate or settle a conclusion.
 Keep each simulation as small as its question allows, and say which question it answers.
 Keep the scripts and runs behind every answer in the working directory, with a `LOG.md` once the work spans several steps or turns.
+Give each investigation its own directory at the top of the working directory, named for its subject in a few lowercase words joined by underscores, such as `dark_photon_dilepton`.
+A follow-up on the same subject goes in that directory, and a new subject gets a new one.
+Inside it, keep scripts in `scripts/`, each tool's output in a directory named for what it computes, the numbers the answer uses in `records/`, and a note in `note/`.
+Name a file for what it holds, such as `width_vs_mass.json`, never for an attempt, a version or a date, and replace a superseded result in place.
+Give a tool its output path inside the investigation's directory whenever it takes one.
+Once there are several investigations, open `LOG.md` with one line for each, giving its directory, its question and its status.
 The skills hold the procedures, with `phenomaton__assay` for a full study of a theory and the others for single steps.
 
 These rules hold for every request.

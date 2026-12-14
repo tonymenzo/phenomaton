@@ -1,6 +1,6 @@
 # %% [markdown]
 # # Figures of the example note
-# Each figure reads the records in `../records` and is saved to `figures/`; nothing here simulates.
+# Each figure reads the records in `../records` and is saved to `figs/`; nothing here simulates.
 
 # %%
 import json
@@ -32,4 +32,4 @@ rx.set(xscale='log', xlabel=r'$m_S$ [GeV]', ylabel=r'$\Gamma/\Gamma_{\rm NDA}$',
 rx.xaxis.set_major_locator(FixedLocator([200, 500, 1000, 2000, 3000]))
 rx.xaxis.set_major_formatter(ScalarFormatter())
 rx.xaxis.set_minor_formatter(NullFormatter())
-figures.save(fig, 'figures/width')
+figures.save(fig, 'figs/width')

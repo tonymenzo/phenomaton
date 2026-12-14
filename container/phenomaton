@@ -558,8 +558,12 @@ run_in() {
       # new name took four seconds here) and which Codex's sign-in cannot use at all. Give the container
       # this Mac's own name servers first, and Podman's after them in case those cannot be reached from
       # the machine (PHENOMATON_DNS=off leaves Podman's alone; PHENOMATON_DNS="a b" names them).
-      local ns
-      for ns in $(host_dns); do argv+=(--dns "${ns}"); done
+      # Those servers are fixed when the container starts. After the Mac changes network they no longer
+      # answer, and each lookup then waits out the resolver's five seconds before trying Podman's, which
+      # is long enough for Codex's requests to time out. Wait one second instead.
+      local ns given=0
+      for ns in $(host_dns); do argv+=(--dns "${ns}"); given=1; done
+      [[ ${given} == 1 ]] && argv+=(--dns-option timeout:1 --dns-option attempts:1)
     else argv+=(--user "$(id -u):$(id -g)"); fi
     # Published on this machine's loopback only, never on its network.
     [[ "${publish}" == 1 ]] && argv+=(-p "127.0.0.1:${port}:${port}")

@@ -1,5 +1,5 @@
 name: phenomaton
-version: 0.13.18
+version: 0.13.19
 description: A phenomenologist in a coding agent. Procedure skills for an assay of a model, from
   its Lagrangian to a verified UFO, its decay table, the constraints on it and the experiments that
   could see the rest, delivered as an assay directory with constraint entries, a sensitivity map and
@@ -24,7 +24,7 @@ bundles:
   writeup:
     description: Check constraint entries and build the note.
     deps: [pyyaml>=6.0]
-  # The figures notebook: executes note/figures.py with the house style.
+  # The figures notebook: executes note/meta/figures.py with the house style.
   figures:
     description: Execute the note's figures notebook.
     deps: [pyyaml>=6.0, numpy, scipy, matplotlib]
@@ -42,8 +42,8 @@ tools:
     bundle: writeup
   - module: tools.writeup
     name: BuildFiguresTool
-    description: Build a note's figures notebook -- execute note/figures.py, one cell per figure reading
-      records only, into note/figures.ipynb with each cell's output -- and report legibility warnings.
+    description: Build a note's figures notebook -- execute note/meta/figures.py, one cell per figure reading
+      records only, into figures.ipynb beside it with each cell's output -- and report legibility warnings.
     bundle: figures
   - module: tools.writeup
     name: CheckConstraintsTool

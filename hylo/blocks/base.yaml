@@ -11,3 +11,6 @@ toolbase:
   enabled: true
   authority: loadout
   call_timeout_s: 3600
+  # The trace of the session's tool calls, which a note cites its results from (\cite{call:<id>},
+  # \cite{file:<path>}). Without it BuildNote can resolve only scripts.
+  trace: true

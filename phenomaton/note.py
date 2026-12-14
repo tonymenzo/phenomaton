@@ -5,13 +5,23 @@ was found, and the checks still open that could change it); an
 optional answer table (the answer laid out as the question asks, e.g. a row per model for a comparison); the
 sections the author writes, organised around the question; a Summary, the author's text followed by the open
 issues; an appendix with the checks by step (the findings), the provenance and records; the references. It is a
-directory:
+directory
+that shows a reader three things, with everything else in meta/:
 
-  note.json         title, question, punchline, overview, to_check, authors, what prepared it (harness, models), answer
-                    (optional: caption, columns, rows), findings, open issues, provenance, records, references,
-                    the sections (title and file) in order, the summary's file, any extra packages and macros
-  sections/*.tex    the body, in LaTeX, and summary.tex
-  figures/          the figures the sections include
+  note.pdf          the note
+  note.tex          its LaTeX source, written by the build with the sections set in it
+  figs/             the figures the sections include
+  meta/             what the note is built from, and what the build leaves:
+    note.json         title, question, punchline, overview, to_check, authors, what prepared it (harness, models),
+                      answer (optional: caption, columns, rows), findings, open issues, provenance, records,
+                      references, the sections (title and file) in order, the summary's file, any extra packages
+                      and macros
+    sections/*.tex    the body, in LaTeX, and summary.tex
+    figures.py        the figures' script, and figures.ipynb, its executed notebook
+                      the class, the logo, LaTeX's own files, the preview of page 1, and any working file of the
+                      author's (a reader's report, a helper script)
+
+An earlier note, with note.json, sections/ and figures/ beside note.tex, is built as it is.
 
 A section may also name a directory of constraint entries (`"constraints": "records/constraints"`, relative to the
 assay directory; phenomaton.constraints gives the format). The build checks them and writes each after the
@@ -51,8 +61,8 @@ The authors, likewise, are the user's to say. The first that exists gives them:
      and optionally email and ORCID;
   2. note.json's own `authors`, names or the same records.
 
-`build` checks the data, writes note.tex from it with the class phenomaton-note (copied in with the logo, never
-edited), compiles it, and reads the log.
+`build` checks the data, writes note.tex from it with the class phenomaton-note (copied into meta/ with the logo,
+never edited), compiles it with LaTeX's files kept in meta/, and reads the log.
 
 The build refuses only what breaks the note's contract or its compilation:
   - a plan step (Build, Constrain, Sensitivity) without a finding, or no summary text;
@@ -78,7 +88,7 @@ has no section of its type, and warns of lines more than 6 pt too wide; neither 
 CLI
   python -m phenomaton.note init  <dir> --plan Build,Constrain,Sensitivity [--assay ID] [--kind assay]
   python -m phenomaton.note check <dir> [--root DIR]
-  python -m phenomaton.note build <dir> [--root DIR]          # writes note.tex, note.pdf, note-p1.png
+  python -m phenomaton.note build <dir> [--root DIR]          # writes note.tex, note.pdf, meta/note-p1.png
   python -m phenomaton.note constraints <dir> [--root DIR]    # checks a directory of constraint entries
 """
 import argparse
@@ -96,6 +106,20 @@ from phenomaton import constraints as _constraints
 from phenomaton import trace as _trace
 
 ASSETS = Path(__file__).resolve().parent / 'note_assets'
+META, FIGS = 'meta', 'figs'
+
+
+def layout(note_dir):
+    """(home, source) of a note: the directory a reader opens (note.tex, note.pdf, figs/) and the one holding
+    note.json and the sections, home/meta. Given the meta directory itself, home is its parent. An earlier
+    note keeps everything in one directory, and both are that directory."""
+    d = Path(note_dir)
+    if (d / META / 'note.json').is_file():
+        return d, d / META
+    if d.name == META and (d / 'note.json').is_file() and not (d.parent / 'note.json').is_file():
+        return d.parent, d
+    return d, d
+
 DECAY_TABLE = ('decay-table.tex', 'decay-table-appendix.tex')
 SCHEMA = 'phenomaton-note/1'
 TYPES = ['Build', 'Constrain', 'Sensitivity']
@@ -239,12 +263,13 @@ def _lint_display_math(eq):
 def check_constraints(directory, root='.'):
     """CheckConstraints: every check BuildNote makes of a directory of constraint entries, so entries that pass
     also build. The structure and sources (phenomaton.constraints), the LaTeX of every text field and conversion,
-    and, when the assay has a note (<root>/note/note.json, else the first */note.json under root), that each
+    and, when the assay has a note (<root>/note/meta/note.json, else the first */meta/note.json or */note.json under root), that each
     source.cite is a key of its references; then, when the text passes those checks, the entries compiled as the
     note sets them (compile_entries), so a macro the note does not define is found here, not at the build."""
     root = Path(root)
     cites, note = None, {}
-    for nj in [root / 'note' / 'note.json', *sorted(root.glob('*/note.json'))]:
+    for nj in [root / 'note' / META / 'note.json', root / 'note' / 'note.json', *sorted(root.glob(f'*/{META}/note.json')),
+               *sorted(root.glob('*/note.json'))]:
         if nj.is_file():
             try:
                 note = json.loads(nj.read_text())
@@ -565,14 +590,15 @@ def _control_characters(value, where='note.json'):
 def check(note_dir, root=None, advice_out=None):
     """The findings of every check that needs no compiler (each one stops the build), and the note. Advice
     that does not stop the build is appended to advice_out when a list is given."""
-    d = Path(note_dir)
-    root = Path(root) if root else d.resolve().parent
+    home, d = layout(note_dir)          # d holds note.json and the sections
+    root = Path(root) if root else home.resolve().parent
     findings = []
     _trace.clear_cache()
     try:
         note = json.loads((d / 'note.json').read_text())
     except (OSError, ValueError) as exc:
         return [f'note.json: {exc}'], None
+    note['_home'], note['_src'] = home, d
     supplied = harness_record(d)
     if supplied:
         written = note.get('prepared_with') or {}
@@ -682,7 +708,7 @@ def check(note_dir, root=None, advice_out=None):
                 findings.append(f'{w}.decay_table: {", ".join(missing)} not in {sec["decay_table"]} (DecayTableToLaTeX '
                                 'writes them)')
             else:
-                sec['_decay'] = Path(os.path.relpath(ddir.resolve(), d.resolve())).as_posix()
+                sec['_decay'] = Path(os.path.relpath(ddir.resolve(), home.resolve())).as_posix()
         if not sec.get('file') and (sec.get('constraints') or sec.get('decay_table')):
             continue
         p = d / sec.get('file', '')
@@ -1189,9 +1215,25 @@ def render(note):
     table of results, the open issues), the appendix of provenance and records, the references."""
     a = note['assay']
     byline = _byline(note.get('authors'))
-    L = ['% Generated by phenomaton.note from note.json and sections/. Do not edit this file:',
+    src, home = note.get('_src'), note.get('_home')
+    split = src is not None and src != home          # the note's own files are in meta/
+    at = META + '/' if split else ''
+    note['_spans'] = spans = []
+
+    def body(rel):
+        """A section's text. With the note's files in meta/ it is set into note.tex, so that file reads as the whole
+        note; its lines are kept, so an error LaTeX reports in note.tex is given back by the section's own line."""
+        text = (src / rel).read_text() if split and (src / rel).is_file() else None
+        if text is None or r'\endinput' in text:
+            return [r'\input{%s}' % (at + Path(rel).with_suffix('').as_posix())]
+        text = text.rstrip('\n')
+        spans.append((sum(x.count('\n') + 1 for x in L) + 2, text.count('\n') + 1, at + rel))
+        return ['%% ---- %s' % (at + rel), text, '% ----']
+
+    L = ['%% Generated by phenomaton.note from %snote.json and %ssections/. Do not edit this file:' % (at, at),
          '% change those and run `python -m phenomaton.note build` (or BuildNote) again.',
-         r'\documentclass{phenomaton-note}'] + [
+         r'\documentclass{%sphenomaton-note}' % at] + (
+         [r'\graphicspath{{%s/}{%s/}{./}}' % (FIGS, META)] if split else []) + [
          r'\usepackage%s' % (p if '{' in p else '{%s}' % p) for p in note.get('packages', [])] + (
          [note['macros']] if note.get('macros') else []) + [
          r'\phtitle{%s}' % note['title'],
@@ -1223,7 +1265,7 @@ def render(note):
         if s.get('title'):
             L.append(r'\section{%s}\label{sec:%s}' % (s['title'], slug(s['title'])))
         if s.get('file'):
-            L += [r'\input{%s}' % Path(s['file']).with_suffix('').as_posix(), '']
+            L += body(s['file']) + ['']
         if s.get('_entries') is not None:
             main, rest = split_constraints(s['_entries'])
             L += render_constraint_summaries(main) if rest else render_constraints(main)
@@ -1231,8 +1273,8 @@ def render(note):
                 L += [r'Further constraints, weaker or less relevant, are in Appendix~\ref{app:other-constraints}.', '']
         if s.get('_decay'):
             L += [r'\input{%s/decay-table}' % s['_decay'], '']
-    L += [r'\FloatBarrier', r'\section{Summary}\label{sec:summary}',
-          r'\input{%s}' % Path(note['summary']).with_suffix('').as_posix(), '']
+    L += [r'\FloatBarrier', r'\section{Summary}\label{sec:summary}']
+    L += body(note['summary']) + ['']
     if note.get('open_issues'):
         L += [r'\paragraph{Open issues:}', r'\begin{itemize}'] + [r'\item %s' % x for x in note['open_issues']] + [
             r'\end{itemize}']
@@ -1253,7 +1295,7 @@ def render(note):
         if s.get('title'):
             L.append(r'\section{%s}\label{sec:%s}' % (s['title'], slug(s['title'])))
         if s.get('file'):
-            L += [r'\input{%s}' % Path(s['file']).with_suffix('').as_posix(), r'\FloatBarrier', '']
+            L += body(s['file']) + [r'\FloatBarrier', '']
     split = [split_constraints(s['_entries']) for s in note['sections'] if s.get('_entries') is not None]
     rest = [e for main, more in split if more for e in main + more]
     if rest:
@@ -1527,6 +1569,17 @@ def _read_log(log):
     return errors, sorted(set(warnings)), pages
 
 
+def _own_line(error, spans):
+    """A LaTeX error at a line of note.tex that came from a section file, given by that file and its own line."""
+    def own(m):
+        n = int(m.group(1))
+        for start, count, rel in spans:
+            if start <= n < start + count:
+                return f'{rel}:{n - start + 1}:'
+        return m.group(0)
+    return re.sub(r'(?:\./)?note\.tex:(\d+):', own, error)
+
+
 def _trace_report(note):
     tr = note.get('_trace')
     if not tr:
@@ -1538,20 +1591,25 @@ def _trace_report(note):
 
 def build(note_dir, root=None, preview=True):
     """Check, write note.tex, compile and read the log. Returns a report dict; ok is False on any finding."""
-    d = Path(note_dir)
+    d, src = layout(note_dir)           # d: note.tex, note.pdf and figs/; src: everything else
+    split = src != d
     advice = []
     findings, note = check(d, root, advice)
     if findings:
         return {'ok': False, 'stage': 'check', 'findings': findings, 'advice': advice}
     for f in ('phenomaton-note.cls', 'logo.pdf'):
-        shutil.copyfile(ASSETS / f, d / f)
+        shutil.copyfile(ASSETS / f, src / f)
     (d / 'note.tex').write_text(render(note))
     if not shutil.which('latexmk'):
         return {'ok': False, 'stage': 'compile', 'findings': ['latexmk not found on PATH']}
-    r = subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error',
-                        'note.tex'], cwd=d, capture_output=True, text=True, timeout=600)
-    log = (d / 'note.log').read_text(errors='replace') if (d / 'note.log').exists() else r.stdout
+    r = subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error']
+                       + ([f'-outdir={META}'] if split else []) + ['note.tex'],
+                       cwd=d, capture_output=True, text=True, timeout=600)
+    if split and r.returncode == 0 and (src / 'note.pdf').is_file():
+        shutil.copyfile(src / 'note.pdf', d / 'note.pdf')
+    log = (src / 'note.log').read_text(errors='replace') if (src / 'note.log').exists() else r.stdout
     errors, warnings, pages = _read_log(log)
+    errors = [_own_line(e, note.get('_spans') or []) for e in errors]
     undefined = [w for w in warnings if 'undefined' in w]
     out = {'ok': r.returncode == 0 and not errors and not undefined, 'stage': 'compile',
            'pdf': str(d / 'note.pdf') if (d / 'note.pdf').exists() else None, 'pages': pages,
@@ -1561,10 +1619,10 @@ def build(note_dir, root=None, preview=True):
     if r.returncode != 0 and not errors:
         out['errors'] = [r.stdout[-1500:]]
     if preview and out['pdf'] and shutil.which('pdftoppm'):
-        subprocess.run(['pdftoppm', '-png', '-r', '80', '-f', '1', '-l', '1', '-singlefile', 'note.pdf', 'note-p1'],
-                       cwd=d, capture_output=True)
-        if (d / 'note-p1.png').exists():
-            out['preview'] = str(d / 'note-p1.png')
+        subprocess.run(['pdftoppm', '-png', '-r', '80', '-f', '1', '-l', '1', '-singlefile', str((d / 'note.pdf').resolve()),
+                        'note-p1'], cwd=src, capture_output=True)
+        if (src / 'note-p1.png').exists():
+            out['preview'] = str(src / 'note-p1.png')
     return out
 
 
@@ -1572,11 +1630,13 @@ def build(note_dir, root=None, preview=True):
 
 def init(note_dir, plan, assay_id='ASSAY-ID', kind=None):
     """A skeleton note for a plan: note.json, a suggested file for each section, and the Summary's file."""
-    d = Path(note_dir)
-    if (d / 'note.json').exists():
-        raise FileExistsError(f'{d / "note.json"} exists')
+    home = Path(note_dir)
+    d = home / META
+    for old in (home / 'note.json', d / 'note.json'):
+        if old.exists():
+            raise FileExistsError(f'{old} exists')
     (d / 'sections').mkdir(parents=True, exist_ok=True)
-    (d / 'figures').mkdir(exist_ok=True)
+    (home / FIGS).mkdir(exist_ok=True)
     sections = []
     for t in plan:
         for title, required, holds in SECTIONS[t]:
@@ -1613,7 +1673,8 @@ def init(note_dir, plan, assay_id='ASSAY-ID', kind=None):
         'macros': '',
     }
     (d / 'note.json').write_text(json.dumps(note, indent=1, ensure_ascii=False) + '\n')
-    return {'note': str(d / 'note.json'), 'sections': [s['file'] for s in sections] + ['sections/summary.tex']}
+    return {'note': str(d / 'note.json'), 'sections': [f'{META}/{s["file"]}' for s in sections]
+            + [f'{META}/sections/summary.tex'], 'figures': f'{FIGS}/'}
 
 
 def _placeholders():
@@ -1621,7 +1682,7 @@ def _placeholders():
     import tempfile
     with tempfile.TemporaryDirectory() as t:
         init(Path(t) / 'n', ['Build'], 'x')
-        n = json.loads((Path(t) / 'n' / 'note.json').read_text())
+        n = json.loads((Path(t) / 'n' / META / 'note.json').read_text())
     out = {text for _, text in _texts(n) if isinstance(text, str)}
     out |= {n['findings'][0]['record'], n['provenance']['tools'][0]['name'], n['provenance']['regenerate'][0]}
     out |= {f'What the {t} step found.' for t in TYPES}

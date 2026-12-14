@@ -1,6 +1,6 @@
 r"""The figures notebook of a note: a script with cells, executed into a notebook a reader can open.
 
-The agent writes `note/figures.py`, a plain Python script whose cells are marked as in Jupytext's percent
+The agent writes `note/meta/figures.py`, a plain Python script whose cells are marked as in Jupytext's percent
 format:
 
     # %% [markdown]
@@ -8,14 +8,15 @@ format:
     # %%
     fig, ax = plt.subplots()
     ...
-    figures.save(fig, 'figures/ctau')
+    figures.save(fig, 'figs/ctau')
 
-`build` runs the code cells in order in one namespace, from the script's directory, with matplotlib's Agg
-backend, and writes `figures.ipynb` beside it with each cell's printed output and figures. It needs no Jupyter.
+`build` runs the code cells in order in one namespace, from the note directory (the script's own directory when
+it is not a note's meta/), with matplotlib's Agg backend, and writes `figures.ipynb` beside the script with each
+cell's printed output and figures. So a cell saves to `figs/` and reads `../records`. It needs no Jupyter.
 The cells read records only; simulation belongs in the assay's scripts, not here.
 
 CLI
-  python -m phenomaton.notebook build note/figures.py      # writes note/figures.ipynb; exit 1 on an error
+  python -m phenomaton.notebook build note/meta/figures.py  # writes note/meta/figures.ipynb; exit 1 on an error
 """
 import base64
 import contextlib
@@ -63,7 +64,9 @@ def build(script, out=None):
     ns = {'__name__': '__main__', '__file__': str(script)}
     cells, n, figures, error = [], 0, 0, None
     cwd = os.getcwd()
-    os.chdir(script.parent)
+    # A note's script is in its meta/, and runs from the note directory, where figs/ is.
+    os.chdir(script.parent.parent if script.parent.name == 'meta' and (script.parent / 'note.json').is_file()
+             else script.parent)
     sys.path.insert(0, str(script.parent))
     # A cell that closes its figure (plt.close(fig) after saving it) leaves nothing open to show: the figure is
     # captured as it closes.

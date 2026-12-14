@@ -1,5 +1,37 @@
 # Changelog
 
+## phenomaton 0.13.19
+
+Added
+- A stopped session stays open (hylo 0.4.13). It could only be replayed. Its page keeps the message
+  box, and writing to an agent continues the session and delivers the message; `continue` in the top
+  bar, and Continue in the session's menu, do it without a message. Codex and Claude Code agents pick
+  up their conversations. An agent whose turn was cut off starts again; an idle one waits to be
+  written to.
+- `SketchDiagram` (heptapod 3.18.0, bundle `diagrams`) draws one Feynman diagram from a description
+  of its lines, with no model and no generator.
+- The core prompt gives the working directory's layout: a directory per investigation at the top,
+  named for its subject, with `scripts/`, tool outputs, `records/` and `note/` inside, files named
+  for what they hold, and a line per investigation at the top of `LOG.md`. An assay's directory is
+  that directory (was `assays/<name>/`).
+
+Changed
+- A note directory shows a reader `note.pdf`, `note.tex` and `figs/`. `note.json`, the sections,
+  `figures.py` and its notebook, the class, the logo, LaTeX's files, the preview and the author's
+  working files are in its `meta/`. `note.tex` holds the sections' text, and a LaTeX error in a
+  section is reported at that file's own line. A note in the earlier layout builds as it is.
+- heptapod 3.18.0: the tools keep their own records under `research/` (`research/findings.md`,
+  `research/nda/<name>.md` with a plain ASCII name), not at the top of the working directory.
+
+Fixed
+- Notes cited scripts and no tool calls. No preset traced the session's tool calls, so `BuildNote`
+  found no trace and a `\cite{call:<id>}` or `\cite{file:<path>}` could not resolve. Every preset
+  now sets `toolbase.trace`, and the write-up skill asks for the tool call behind a result even when
+  a script worked on its output.
+- After the computer changed network, every name lookup in a running container waited 5 s on a name
+  server that no longer answered, and Codex gave up ("failed to refresh available models: request
+  timed out"). A lookup now waits 1 s per server. Restarting Phenomaton picks up the new servers.
+
 ## phenomaton 0.13.18
 
 Added

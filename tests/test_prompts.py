@@ -80,3 +80,13 @@ def test_skill_conditionals_name_what_an_agent_can_observe_not_a_mode():
 def test_the_prompts_are_ascii():
     for p in [ROOT / "AGENTS.md", *sorted((ROOT / "hylo" / "blocks").glob("*.md"))]:
         assert not re.search(r"[^\x00-\x7f]", p.read_text()), p
+
+
+def test_every_preset_traces_its_tool_calls():
+    """A note cites a result by the tool call behind it, which BuildNote finds in the session's trace: with
+    tracing off, as it was through 0.13.18, only a script could be cited."""
+    import yaml
+    presets = sorted((ROOT / "hylo").glob("*.yaml"))
+    assert len(presets) == 6
+    for f in presets:
+        assert yaml.safe_load(f.read_text())["toolbase"]["trace"] is True, f.name
