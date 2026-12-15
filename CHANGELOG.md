@@ -1,5 +1,26 @@
 # Changelog
 
+## phenomaton 0.13.20
+
+Added
+- The trace view has a find box in its bar (tooltrace 0.4.0): agents by name or id, tool calls by
+  tool name, and any node by its identifier (`ag-`, `m-`, `c-`, `f-`), so an identifier cited in a
+  note goes straight to its place. `g` focuses it.
+- The agent graph has a Tools layer beside Hierarchy and Messages: each agent's card lists the tools
+  it called, with counts and failures, and a tool opens that agent's work filtered to it.
+- An exported record carries the trace toolbase captured for the session, in `capture/`, so its
+  trace can be built again from the record alone (hylo 0.4.14).
+- `hylo export --sandbox <dir> --trace-dir <dir>` exports a session that was moved since it ran.
+
+Changed
+- An export also scrubs the home path written with dashes for slashes, as in the name of a
+  temporary folder.
+
+Fixed
+- A session's trace, in the trace view and in an export, lacked the calls a tool made inside a
+  background job (a MadGraph run started by a job, say). They are now included. An export built
+  without them says how many are missing.
+
 ## phenomaton 0.13.19
 
 Added
