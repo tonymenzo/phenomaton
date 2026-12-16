@@ -112,6 +112,23 @@ You can [add toolkits, use local program builds, or select toolkit versions](con
 
 Scientific procedures are supplied as skills that agents load as needed, covering model construction, rates, constraints, sensitivity, and scientific writing. The `phenomaton__assay` skill connects these into a complete study. See the [skills catalogue](skills/README.md) for each procedure and its instructions.
 
+## Trial records
+
+The trials evaluated in the paper are published as records, one archive per trial, on the [trial records](https://github.com/tonymenzo/phenomaton/releases/tag/paper-records-v1) release.
+Each archive is named by the label the paper uses (`CT2`, `XSec-C1`).
+
+To inspect one:
+
+1. Install Phenomaton 0.13.20 or later and open a project.
+2. Put the archive, as downloaded, in the project's `records` folder.
+3. Open the records tab and select the record.
+
+A record is read-only. It shows each agent's conversation, the messages between agents, the working files and the trace of tool calls.
+A citation in the paper gives a trial label and identifiers: `ag-` is an agent, `m-` a message, `c-` a tool call and `f-` a file.
+In the trace view, paste an identifier in the find box to go to it.
+
+The trials ran with [phenomaton 0.10.5](https://github.com/tonymenzo/phenomaton/releases/tag/v0.10.5), [heptapod 3.14.23](https://github.com/tonymenzo/heptapod/releases/tag/v3.14.23), hylo 0.3.5 and toolbase 0.17.0.
+
 ## Development
 
 From the repository root, using Python 3.12 or 3.13:
@@ -123,6 +140,23 @@ python scripts/compose_presets.py --check
 ```
 
 The Hylo presets are generated from `hylo/blocks/`. See the [desktop build](app/README.md#build), [image build](container/README.md#building-an-image), and [release procedure](container/README.md#releasing) for packaging.
+
+## Citation
+
+If you use Phenomaton in your work, please cite [arXiv:2612.24004](https://arxiv.org/abs/2612.24004):
+
+```bibtex
+@article{Menzo:2026phenomaton,
+    author = "Menzo, Tony",
+    title = "{Phenomaton: an engine for autonomous particle phenomenology}",
+    eprint = "2612.24004",
+    archivePrefix = "arXiv",
+    primaryClass = "hep-ph",
+    reportNumber = "FERMILAB-PUB-26-0919-T",
+    month = "12",
+    year = "2026"
+}
+```
 
 ## License
 

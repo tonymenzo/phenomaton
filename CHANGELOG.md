@@ -1,5 +1,18 @@
 # Changelog
 
+## phenomaton 0.13.22
+
+Added
+- Setup shows the installed version of Codex and of Claude Code beside each engine's name, for the
+  image and for programs installed on this machine (hylo 0.4.15).
+- The README says how to cite the paper (arXiv:2612.24004), with a `CITATION.cff`, and where the
+  records of the paper's trials are and how to open one.
+
+Fixed
+- After an update that brought a newer Codex, the model selector still showed the list the older
+  Codex had cached, so the newer models (`gpt-6.3-astra` and others) were missing. The list now
+  comes from the installed Codex.
+
 ## phenomaton 0.13.21
 
 Changed
