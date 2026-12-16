@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Phenomaton in your work, please cite the paper below."
+title: "Phenomaton"
+type: software
+authors:
+  - family-names: Menzo
+    given-names: Tony
+repository-code: "https://github.com/tonymenzo/phenomaton"
+license: GPL-3.0-only
+preferred-citation:
+  type: article
+  title: "Phenomaton: an engine for autonomous particle phenomenology"
+  authors:
+    - family-names: Menzo
+      given-names: Tony
+  year: 2026
+  month: 12
+  identifiers:
+    - type: other
+      value: "arXiv:2612.24004"
+      description: arXiv preprint
+    - type: other
+      value: "FERMILAB-PUB-26-0919-T"
+      description: report number
+  url: "https://arxiv.org/abs/2612.24004"
