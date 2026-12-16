@@ -1,5 +1,12 @@
 # Changelog
 
+## phenomaton 0.13.21
+
+Changed
+- The image is built with Codex 0.178.0 (was 0.162.1). The service offers its newer models
+  (`gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`) only to newer versions of Codex, so they were
+  missing from the model selector.
+
 ## phenomaton 0.13.20
 
 Added
