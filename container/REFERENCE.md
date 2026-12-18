@@ -28,7 +28,7 @@ The launcher's commands are listed by `phenomaton help`. Beyond the ones below: 
 
 ```sh
 container/build.sh                       # podman or docker; add --sif for Apptainer
-export PHENOMATON_IMAGE=phenomaton:0.13.22    # or /path/to/phenomaton-0.13.2.sif
+export PHENOMATON_IMAGE=phenomaton:0.13.23    # or /path/to/phenomaton-0.13.2.sif
 mkdir ~/hbb-study && cd ~/hbb-study
 phenomaton check                         # the image's promises, no model call
 phenomaton doctor                        # this machine: keys, Mathematica, network
@@ -343,6 +343,7 @@ The launcher gives the container two directories and one port.
 |---|---|---|
 | The agents see only the project | mounts are the project (`/work`; on a Mac its own path) and a state directory (`HOME`); the launcher refuses a home directory as the project; Apptainer runs with `--containall` | your files, SSH keys, other projects, other logins |
 | No privilege inside | runs as your uid, `--cap-drop=ALL`, `no-new-privileges` (OCI); `--no-privs` (Apptainer); the entrypoint refuses root | escaping to root in the container, setuid programs |
+| SELinux | on a system with SELinux the container runs with `--security-opt label=disable`, because the project and the state directory carry no container label and relabelling would change your files; `PHENOMATON_SELINUX=keep` leaves the labels in force for folders you have labelled yourself | nothing more: the label separation between this container and the host is given up, and the rows above still hold |
 | The agents cannot widen their own tools | `phenomaton session`: the loadouts and the hylo configuration are written by a first container run and mounted read-only for the session. `phenomaton up`: a Manual selection, or a restricted ceiling, is written into the session's configuration when it starts | an agent editing its loadout or limits (but see below for `up` with a named loadout as the ceiling) |
 | The UI is not on the network | published on `127.0.0.1` only (OCI); bound to loopback (Apptainer); every API call needs the session token, checked in constant time, with a Host check against DNS rebinding | other machines; other users on a shared node only by the token |
 | Keys are not in the image or on a command line | an env file of mode 600 passed with `--env-file`; the build takes the harness with `git archive`, unpacks every toolkit tarball to read it, and refuses a context holding anything that looks like a key | image layers, registries, `ps` |
@@ -461,7 +462,7 @@ Still owed:
 
 ## Versions
 
-`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.18.0 with phenomaton 0.13.22, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
+`build.sh` serves the toolkits `toolkits.lock` lists (heptapod 3.18.0 with phenomaton 0.13.23, the versions the loadouts pin) and takes the environment image's recipe from heptapod's `feat/container-image-3.14.23` branch.
 That recipe was brought to the current releases on 2026-11-30, each looked up at its source that day.
 
 | Program | Version | Note |

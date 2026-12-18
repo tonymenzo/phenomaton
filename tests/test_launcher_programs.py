@@ -35,6 +35,7 @@ class Host:
             f.write_text(text)
             f.chmod(f.stat().st_mode | stat.S_IXUSR)
         self.project, self.progs = self.tmp / "project", self.tmp / "progs"
+        self.env: dict[str, str] = {}                 # added to the launcher's environment
 
     def program(self, rel: str, file: bool = False) -> Path:
         p = self.progs / rel
@@ -52,7 +53,7 @@ class Host:
         env = {"PATH": f"{self.tmp / 'bin'}{os.pathsep}/usr/bin{os.pathsep}/bin", "HOME": str(self.tmp / "home"),
                "XDG_CONFIG_HOME": str(self.tmp / "config"), "PHENOMATON_RUNTIME": "podman", "PHENOMATON_IMAGE": "phenomaton:test",
                "PHENOMATON_WOLFRAM": "off", "PHENOMATON_STATE": str(self.tmp / "state"), "PHENOMATON_PROJECT": str(self.project),
-               "PHENOMATON_CREDENTIALS": str(self.tmp / "none.env"), "STUB_RUNS": str(runs), "STUB_UNAME": self.system}
+               "PHENOMATON_CREDENTIALS": str(self.tmp / "none.env"), "STUB_RUNS": str(runs), "STUB_UNAME": self.system, **self.env}
         proc = subprocess.run(["bash", str(LAUNCHER), *args], env=env, cwd=self.project, capture_output=True, text=True,
                               stdin=subprocess.DEVNULL, timeout=60)
         return proc, runs.read_text().splitlines() if runs.is_file() else []
@@ -201,3 +202,28 @@ def test_with_podman_on_linux_the_user_is_named_as_well_as_kept(tmp_path):
     assert "--userns=keep-id" in runs[0] and me in runs[0]
     _, runs = Host(tmp_path / "mac", system="Darwin").run("doctor")
     assert "--userns=keep-id" in runs[0] and "--user " not in runs[0]
+
+
+def test_with_selinux_the_container_runs_without_the_label_separation(tmp_path):
+    """Under SELinux a container cannot write a project or a state directory in a home directory,
+    and the image stops with "HOME is not writable". Nothing is relabelled: the mounts are as before."""
+    fs = tmp_path / "selinuxfs"
+    fs.mkdir()
+
+    def run(name, system="Linux", **env):
+        host = Host(tmp_path / name, system=system)
+        host.env = {"PHENOMATON_SELINUX_FS": str(fs), **env}
+        return host.run("doctor")
+
+    _, runs = run("none")
+    assert "label=disable" not in runs[0]                      # no SELinux here
+    (fs / "enforce").write_text("1")
+    _, runs = run("linux")
+    assert "--security-opt label=disable" in runs[0]
+    assert not any(m.endswith((":z", ":Z")) for m in mounts(runs[0]))
+    _, runs = run("mac", system="Darwin")
+    assert "label=disable" not in runs[0]                      # the Podman machine's, not this Mac's
+    _, runs = run("keep", PHENOMATON_SELINUX="keep")
+    assert "label=disable" not in runs[0]
+    proc, runs = run("bad", PHENOMATON_SELINUX="sometimes")
+    assert proc.returncode != 0 and "PHENOMATON_SELINUX" in proc.stderr
