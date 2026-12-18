@@ -1592,7 +1592,9 @@ pub fn run() {
             let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Phenomaton")
                 .inner_size(1280.0, 860.0)
-                .min_inner_size(900.0, 600.0);
+                // Small enough for a tile of a tiling desktop or half a small screen (the pages lay out
+                // down to this); a larger minimum made the window overflow its tile.
+                .min_inner_size(480.0, 360.0);
             // On a Mac the title bar shows no title and takes the window's colour, which is set to the
             // page's top bar below, so the window reads as one surface. It stays a native bar: it drags
             // the window and holds the buttons, and the page beneath needs no say in it.

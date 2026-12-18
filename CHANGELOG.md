@@ -1,5 +1,16 @@
 # Changelog
 
+## phenomaton 0.13.23
+
+Fixed
+- On a Linux system with SELinux (Fedora, RHEL and their relatives) `phenomaton up` stopped with
+  "HOME (/home/phenomaton) is not writable": the project and the state directory carry no container
+  label, so the container could not write them. The container now runs without the label
+  separation there; your files are not relabelled. `PHENOMATON_SELINUX=keep` leaves it in force.
+- The window could not be made smaller than 900 by 600, so on a tiling desktop (Pop!_OS, say) it
+  overflowed its tile. The minimum is now 480 by 360, and the start page has a layout for a narrow
+  window.
+
 ## phenomaton 0.13.22
 
 Added
