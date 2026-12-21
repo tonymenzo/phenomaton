@@ -18,16 +18,16 @@
 schema: 1
 toolkits:
   heptapod:
-    - version: "3.18.0"
+    - version: "3.19.0"
       default: true
       repo: tonymenzo/heptapod
-      tag: v3.18.0
-      asset: heptapod-3.18.0.tar.gz
-      sha256: 2a878332cb12da7fb6c7d9b42670508022ed2c9125f0ed102cf671a7c84f355e
+      tag: v3.19.0
+      asset: heptapod-3.19.0.tar.gz
+      sha256: 8df497709339242a795b509fd42e5ac040f843888b3e43900993c4b47c4531cd
   phenomaton:
-    - version: "0.13.23"
+    - version: "0.13.24"
       default: true
       repo: tonymenzo/phenomaton
-      tag: v0.13.23
-      asset: phenomaton-0.13.23.tar.gz
-      sha256: f25deabbaa28756e8eabde406fc0cfd560483248fa6b728fa2fd8f302e1a41ed
+      tag: v0.13.24
+      asset: phenomaton-0.13.24.tar.gz
+      sha256: 2cb8d17bbc4226e0f2da2e1d5354c7388bfa691b9a5f4706a18937eddb9202ca

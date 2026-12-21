@@ -143,10 +143,10 @@ The Hylo presets are generated from `hylo/blocks/`. See the [desktop build](app/
 
 ## Citation
 
-If you use Phenomaton in your work, please cite [arXiv:2612.24004](https://arxiv.org/abs/2612.24004):
+If you use Phenomaton in your work, please cite [arXiv:2612.24004](https://arxiv.org/abs/2612.24004).
 
 ```bibtex
-@article{Menzo:2026phenomaton,
+@article{Menzo:2026enc,
     author = "Menzo, Tony",
     title = "{Phenomaton: an engine for autonomous particle phenomenology}",
     eprint = "2612.24004",
@@ -157,6 +157,10 @@ If you use Phenomaton in your work, please cite [arXiv:2612.24004](https://arxiv
     year = "2026"
 }
 ```
+
+[CITATION.bib](CITATION.bib) also holds the entries for HEPTAPOD, Hylo, ToolBase and ToolTrace.
+
+The physics is done by other people's software, and its authors should be cited too. HEPTAPOD lists each program its tools run (MadGraph5_aMC@NLO, Pythia, Delphes, FeynRules, FeynCalc, FORM and the rest) with the references it asks for in its [CITATIONS.md](https://github.com/tonymenzo/heptapod/blob/main/CITATIONS.md#software). In a session this is automatic. A note lists the software behind the tools that were called, cites it in its references, and leaves the same entries as `software.bib` beside the PDF. Without a note, the `SoftwareCitations` tool returns the entries for a list of tools.
 
 ## License
 

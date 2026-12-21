@@ -227,3 +227,9 @@ def test_with_selinux_the_container_runs_without_the_label_separation(tmp_path):
     assert "label=disable" not in runs[0]
     proc, runs = run("bad", PHENOMATON_SELINUX="sometimes")
     assert proc.returncode != 0 and "PHENOMATON_SELINUX" in proc.stderr
+    # The settings file says it too: the desktop app has no shell environment to read it from.
+    host = Host(tmp_path / "file")
+    host.env = {"PHENOMATON_SELINUX_FS": str(fs)}
+    host.settings("PHENOMATON_SELINUX=keep\n")
+    _, runs = host.run("doctor")
+    assert "label=disable" not in runs[0]

@@ -1,5 +1,23 @@
 # Changelog
 
+## phenomaton 0.13.24
+
+Added
+- A note credits the software its run used. From the tools the trace shows were called, it lists
+  each program behind them (MadGraph5_aMC@NLO, Pythia, Delphes, FeynRules, FeynCalc and the rest,
+  as HEPTAPOD declares them) with its repository, cites the references each asks for, and writes
+  the same entries as `software.bib` beside the PDF. Phenomaton, HEPTAPOD, Hylo, ToolBase and
+  ToolTrace are always listed. A paper the note already cites is not printed twice. The entries are INSPIRE's; none is
+  written by an agent.
+- HEPTAPOD 3.19.0, which declares the software its tools run and adds `SoftwareCitations` (bundle
+  `inspire`): the programs, keys and BibTeX owed for a list of tools, for work with no note.
+- `CITATION.bib`, with the entries for Phenomaton, HEPTAPOD, Hylo, ToolBase and ToolTrace, and a
+  README section on citing them and the software the tools run.
+
+Changed
+- `PHENOMATON_SELINUX` is also read from `~/.config/phenomaton/container.env`, so the desktop app
+  honours it.
+
 ## phenomaton 0.13.23
 
 Fixed
