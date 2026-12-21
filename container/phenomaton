@@ -556,9 +556,9 @@ run_in() {
     # every other folder mounted (a Mathematica installation, say), so the label separation is
     # turned off for this container instead; the mounts, the dropped capabilities and the read-only
     # image confine it as before. PHENOMATON_SELINUX=keep leaves the labels in force (for folders
-    # you have labelled yourself); =off is the same as on a system without SELinux.
-    case "${PHENOMATON_SELINUX:-auto}" in
-      auto) [[ "$(uname -s)" == Linux && -e "${PHENOMATON_SELINUX_FS:-/sys/fs/selinux}/enforce" ]] && argv+=(--security-opt label=disable) ;;
+    # you have labelled yourself); =off is the same as on a system without SELinux. Also a line in container.env.
+    case "$(setting PHENOMATON_SELINUX || true)" in
+      ""|auto) [[ "$(uname -s)" == Linux && -e "${PHENOMATON_SELINUX_FS:-/sys/fs/selinux}/enforce" ]] && argv+=(--security-opt label=disable) ;;
       keep|off) ;;
       *) die "PHENOMATON_SELINUX is auto, keep or off" ;;
     esac

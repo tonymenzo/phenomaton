@@ -151,8 +151,11 @@ def test_a_built_note_shows_the_source_the_pdf_and_the_figures(tmp_path):
     d = _skill_example(tmp_path)
     out = note.build(d, preview=bool(shutil.which('pdftoppm')))
     assert out['ok'], out
-    assert sorted(x.name for x in d.iterdir() if not x.name.startswith('.')) == ['figs', 'meta', 'note.pdf', 'note.tex']
-    assert out['pdf'] == str(d / 'note.pdf')
+    assert sorted(x.name for x in d.iterdir() if not x.name.startswith('.')) == [
+        'figs', 'meta', 'note.pdf', 'note.tex', 'software.bib']
+    assert out['pdf'] == str(d / 'note.pdf') and out['software_bib'] == str(d / 'software.bib')
+    # The references of the software the run used, for a paper that takes the note's results.
+    assert '@article{Menzo:2026enc,' in (d / 'software.bib').read_text()
     if shutil.which('pdftoppm'):
         assert out['preview'] == str(d / 'meta/note-p1.png')
     # note.tex reads as the whole note: the sections are set in it, and the class and logo come from meta/.

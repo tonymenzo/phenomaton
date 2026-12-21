@@ -103,6 +103,7 @@ from pathlib import Path
 
 from phenomaton import __version__
 from phenomaton import constraints as _constraints
+from phenomaton import software
 from phenomaton import trace as _trace
 
 ASSETS = Path(__file__).resolve().parent / 'note_assets'
@@ -1329,6 +1330,24 @@ def render(note):
         L.append(r'\end{phtools}')
     if prov.get('environment'):
         L += [r'\begin{itemize}'] + [r'\item %s' % x for x in prov['environment']] + [r'\end{itemize}']
+    owed = note.get('_software')
+    if owed is None:
+        owed = note['_software'] = software.owed(prov.get('tools') or [])
+    if owed:
+        L += [r'\subsection*{Software}',
+              r'This work ran the software below through the tools above. Its authors ask for these references; '
+              r'cite them when you use a result of this note.', r'\begin{itemize}']
+        # A reference the note already lists (the same arXiv number or DOI) is cited by the note's own key.
+        alias = {r['key']: software.same_as(r['bibtex'], note.get('references'))
+                 for pkg in owed for r in pkg['references']}
+        for pkg in owed:
+            keys = ','.join(alias[r['key']] or r['key'] for r in pkg['references'] if not r['when'])
+            parts = [r'\cite{%s}' % keys] if keys else []
+            parts += [r'\cite{%s} for %s' % (alias[r['key']] or r['key'], _plain(r['when']))
+                      for r in pkg['references'] if r['when']]
+            where = r' (\url{%s})' % pkg['url'] if pkg.get('url') and not re.search(r'[\s{}\\]', pkg['url']) else ''
+            L.append(r'\item %s%s~%s' % (_plain(pkg['name']), where, '; '.join(parts)))
+        L.append(r'\end{itemize}')
     if prov.get('artifacts'):
         L += [r'\subsection*{Artifacts}', r'\begin{itemize}'] + [
             r'\item %s: %s' % (x['what'], tt(x['path'])) for x in prov['artifacts']] + [r'\end{itemize}']
@@ -1339,9 +1358,14 @@ def render(note):
         L.append(r'%s & %s & \phkind{%s}\\' % (r['number'], tt(r['record']), r['kind']))
     L.append(r'\end{phrecords}')
     cited = note.get('_cited') or [('call', 'call:' + c['id'], c) for c in (tr or {}).get('cited') or []]
-    if note.get('references') or cited:
+    if note.get('references') or cited or owed:
         L += ['', r'\begin{thebibliography}{99}\small']
         L += [r'\bibitem{%s} %s' % (r['key'], r['text']) for r in note.get('references') or []]
+        # The software's references, unless the note's own list already has the key or the paper.
+        own_keys = {r['key'] for r in note.get('references') or []}
+        L += [r'\bibitem{%s} %s' % (r['key'], software.bib_text(r['bibtex']))
+              for pkg in owed for r in pkg['references']
+              if r['key'] not in own_keys and not software.same_as(r['bibtex'], note.get('references'))]
         merged = note.get('_merged') or {}
         absorbed = {k for ks in merged.values() for k in ks}
         by_key = {key: c for kind, key, c in cited if kind == 'call'}
@@ -1600,6 +1624,9 @@ def build(note_dir, root=None, preview=True):
     for f in ('phenomaton-note.cls', 'logo.pdf'):
         shutil.copyfile(ASSETS / f, src / f)
     (d / 'note.tex').write_text(render(note))
+    # The same references as BibTeX, for a paper that uses the note's results.
+    if note.get('_software'):
+        (d / 'software.bib').write_text(software.bibliography(note['_software']))
     if not shutil.which('latexmk'):
         return {'ok': False, 'stage': 'compile', 'findings': ['latexmk not found on PATH']}
     r = subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-halt-on-error', '-file-line-error']
@@ -1618,6 +1645,8 @@ def build(note_dir, root=None, preview=True):
            'authors': {'names': [x['name'] for x in _authors(note.get('authors'))], 'source': note['authors_source']}}
     if r.returncode != 0 and not errors:
         out['errors'] = [r.stdout[-1500:]]
+    if (d / 'software.bib').is_file() and note.get('_software'):
+        out['software_bib'] = str(d / 'software.bib')
     if preview and out['pdf'] and shutil.which('pdftoppm'):
         subprocess.run(['pdftoppm', '-png', '-r', '80', '-f', '1', '-l', '1', '-singlefile', str((d / 'note.pdf').resolve()),
                         'note-p1'], cwd=src, capture_output=True)

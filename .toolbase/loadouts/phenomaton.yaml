@@ -5,8 +5,8 @@
 #   hylo: the ceiling of the duo and team presets (hylo/*-duo.yaml, hylo/*-team.yaml)
 #   tb connect claude-code --loadout phenomaton
 versions:
-  heptapod: 3.18.0
-  phenomaton: 0.13.23
+  heptapod: 3.19.0
+  phenomaton: 0.13.24
 toolkits:
   heptapod:
     bundles:
