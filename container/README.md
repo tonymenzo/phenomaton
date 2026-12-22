@@ -78,7 +78,7 @@ tb install heptapod-x.y.z.tar.gz
 tb install phenomaton.tar.gz
 ```
 
-Configure the external-program paths using [HEPTAPOD's installation instructions](https://github.com/tonymenzo/heptapod/tree/v3.19.0#readme). Then, from the project directory, connect the loadout to your agent:
+Configure the external-program paths using [HEPTAPOD's installation instructions](https://github.com/tonymenzo/heptapod/tree/v3.20.0#readme). Then, from the project directory, connect the loadout to your agent:
 
 ```bash
 tb connect claude-code --loadout phenomaton

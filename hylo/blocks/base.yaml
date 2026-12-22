@@ -14,3 +14,6 @@ toolbase:
   # The trace of the session's tool calls, which a note cites its results from (\cite{call:<id>},
   # \cite{file:<path>}). Without it BuildNote can resolve only scripts.
   trace: true
+  # Served only while the session has "Programmatic tool calling" on (runtime.script_tool_calls, off by
+  # default): the skill on calling tools from a script.
+  script_call_skills: [phenomaton__scripted-tools]

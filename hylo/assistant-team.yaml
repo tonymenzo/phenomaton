@@ -21,4 +21,6 @@ toolbase:
   authority: loadout
   call_timeout_s: 3600
   trace: true
+  script_call_skills:
+  - phenomaton__scripted-tools
   loadout: phenomaton

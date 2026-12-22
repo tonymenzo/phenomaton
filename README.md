@@ -160,7 +160,9 @@ If you use Phenomaton in your work, please cite [arXiv:2612.24004](https://arxiv
 
 [CITATION.bib](CITATION.bib) also holds the entries for HEPTAPOD, Hylo, ToolBase and ToolTrace.
 
-The physics is done by other people's software, and its authors should be cited too. HEPTAPOD lists each program its tools run (MadGraph5_aMC@NLO, Pythia, Delphes, FeynRules, FeynCalc, FORM and the rest) with the references it asks for in its [CITATIONS.md](https://github.com/tonymenzo/heptapod/blob/main/CITATIONS.md#software). In a session this is automatic. A note lists the software behind the tools that were called, cites it in its references, and leaves the same entries as `software.bib` beside the PDF. Without a note, the `SoftwareCitations` tool returns the entries for a list of tools.
+Many of the tools Phenomaton uses run open-source software written and maintained by others. Just as early FORTRAN and C routines still form the backbone of modern computing, these packages form the bedrock of agentic phenomenology. If you (or your agent) use a tool that runs one of these, please cite that package along with Phenomaton and HEPTAPOD. See HEPTAPOD's [CITATIONS.md](https://github.com/tonymenzo/heptapod/blob/main/CITATIONS.md#software) for the list and the references.
+
+In a session this is automatic. A note lists the software behind the tools that were called, cites it in its references, and leaves the same entries as `software.bib` beside the PDF. Without a note, the `SoftwareCitations` tool returns the entries for a list of tools.
 
 ## License
 
