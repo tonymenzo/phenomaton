@@ -309,7 +309,7 @@ SHIPPED_GRANTS = {
                         "af6cea174f4a98df", "5c7d9c0d7f8f8b39", "680c334bbb3655e9", "54f5a8d735844df7",
                         "c32adc6c4fb7324b", "539d6c274ede9c0e", "c491495f7a875b39"},
     "phenomaton-solo.yaml": {"69992fcc861ba5e9", "49061d30fe7efb8c", "568cc2f1d3ac1aaf", "4bc86cf7eb80eaf0", "ad1d4c929a52869d",
-                             "3daf4cfc650ab961"},
+                             "3daf4cfc650ab961", "fe461d5534e7c3af"},
     "phenomaton-oneloop.yaml": {"bc0624af2dc19716", "54f5a8d735844df7"},      # retired in 0.13.10: its bundles are in the default
 }
 

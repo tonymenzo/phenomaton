@@ -14,5 +14,6 @@ The procedure is implemented as skills, which the agents load as required.
 | [`phenomaton__bounds`](bounds/SKILL.md) | constraints from primary sources and their applicability |
 | [`phenomaton__sensitivity`](sensitivity/SKILL.md) | the sensitivity screen and map |
 | [`phenomaton__writeup`](writeup/SKILL.md) | preparing and checking the scientific note |
+| [`phenomaton__scripted-tools`](scripted-tools/SKILL.md) | calling the tools from a script, for scans and chains; served only when a session has calls from scripts on |
 
 Return to the [main README](../README.md).

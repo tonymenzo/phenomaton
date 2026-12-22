@@ -2,8 +2,8 @@
 # The default loadout's bundles and every procedure skill but delegation, which only an agent with
 # helpers or a parent needs.
 versions:
-  heptapod: 3.19.0
-  phenomaton: 0.13.24
+  heptapod: 3.20.0
+  phenomaton: 0.13.25
 toolkits:
   heptapod:
     bundles:
@@ -68,6 +68,7 @@ toolkits:
       - model-building
       - nda
       - rates-and-scans
+      - scripted-tools             # held back by hylo unless the session has calls from scripts on
       - sensitivity
       - tools
       - writeup

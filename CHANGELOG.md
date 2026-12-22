@@ -1,5 +1,26 @@
 # Changelog
 
+## phenomaton 0.13.25
+
+Added
+- Programmatic tool calling (off by default; "Programmatic tool calling" under Advanced when starting a session).
+  With it on, a script an agent runs in its shell can call the agent's tools itself, with
+  `tb call <Tool> '<JSON>'` or `from toolbase_client import call`, so a chain of tools over many
+  points is one command and one summary for the model. Each call is checked and traced as the
+  agent's own, the trace marks it as made by a script, and the chat groups a script's calls under
+  the command that ran it. A session caps how many such calls one agent makes and how many run at
+  once. The skill `phenomaton__scripted-tools` (when to script, how, and the checks that go with
+  it) is served only while the setting is on. In the container only for now.
+- HEPTAPOD 3.20.0. `DelphesFromHepMC` takes a seed, so a rerun on the same events gives the same
+  output. `PythiaFromRunCard` runs in the image, where it found no usable Python interface to
+  Pythia. `SummarizeLHE` reads MadGraph event files whose header holds terminal colour codes.
+
+Changed
+- When starting a session, "Tools that ask first" under Advanced shows the preset's choice. It had
+  a third "Preset" option.
+- The README thanks the open-source software the tools run, with a link to its references.
+- hylo 0.4.16, toolbase 0.20.0, tooltrace 0.4.1.
+
 ## phenomaton 0.13.24
 
 Added
